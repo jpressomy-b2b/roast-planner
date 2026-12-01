@@ -1,0 +1,21 @@
+{
+ "name": "Probat P12 (P-series III)",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 15,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 205,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: No published P12 charge. Classic gas drum range 199-213 C.",
+ "design": "drum_conduction",
+ "heat": {
+  "type": "percent",
+  "_note": "UNVERIFIED unit. Probat PILOT touchscreen sets 'burner output'; Cropster logs it only as a 'Gas value' (firmware <=4.0 exposes bean temp + gas only). Older Probats (Probatino/UG) use a 0-10 gas knob or a mbar manometer; if your P12 shows mbar, switch to {type:gas_pressure, unit:kPa} (1 kPa = 10 mbar). Supply reference on a Probatino: 20 mbar NG (2.0 kPa) / 50 mbar propane (5.0 kPa) - supply, not burner setting."
+ },
+ "air": {
+  "type": "percent",
+  "_note": "Roast-exhaust fan runs on a frequency converter; on-screen scale (Hz or %) UNVERIFIED."
+ },
+ "_source": "https://www.probat.com/en/products/shop-roaster/p-series/ (VERIFIED: 1-15 kg batch, 40 kg/h, 10-20 min, frequency-converter fan and drum, bean + exhaust thermocouples) ; https://help.cropster.com/en/knowledge/why-can-i-only-see-the-bean-temperature-and-gas-value-in-ri-probat-plc (VERIFIED) ; https://www.scribd.com/document/695544271/Probatino (REPORTED)",
+ "_note": "Heavy cast-iron drum, high thermal mass: make heat reductions one phase early (e.g. at colour change for FC) and coast; angular curves. Probat->Loring roasters report needing to watch Probat more closely for scorching, so avoid high charge + low air + heavy early burner. Probatino reference (Royal): charge 182-185 C BT, gas dial 2 -> 3-3.5 at TP -> 2.5 after CC -> 2. No published P12 charge temp; calibrate."
+}

@@ -1,0 +1,21 @@
+{
+ "name": "Loring S35 Kestrel",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 35,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 232,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: One data point: Royal Loring S15 charged 232 C.",
+ "design": "convection_recirc",
+ "heat": {
+  "type": "percent",
+  "_note": "Burner % on PID touchscreen (VERIFIED: Merlin A-15 manual shows 'Burner Percentage'; Loring sheets: 'PID provide operation of burner and fan speeds'). 310,000 BTU/h (~90.8 kW). Supply NG 4-7 in WC (1.0-1.7 kPa) - supply only."
+ },
+ "air": {
+  "type": "percent",
+  "_note": "Fan speed under PID; scale UNVERIFIED. Heat and air are coupled (air is the heat carrier) - do not plan large mid-roast air changes."
+ },
+ "_source": "https://cdn.shopify.com/s/files/1/0751/8080/2336/files/Loring_S35-Kestrel_datasheet.pdf (VERIFIED 7-35 kg) ; https://cdn.shopify.com/s/files/1/2616/7200/files/Merlin_A15_-_Operations_Manual.pdf (VERIFIED burner %) ; https://loring.com/wp-content/uploads/2020/11/Loring-Tech-Paper-Avoiding-Roasting-Defects-1010764-RevA.pdf (EXPERT) ; https://cdn.royalcoffee.com/wp-content/uploads/2026/03/30141054/Crown-Jewel-Rwanda-Natural-Busanze-Washing-Station-CJ1663.pdf (REPORTED, S15)",
+ "_note": "Convection-dominant, single burner recirculates/incinerates; low-mass stainless drum, max batch fills <=25 % of drum; response 'almost immediate' -> smaller, later, stepped burner moves; scorching/facing practically impossible. Sharper, earlier turning point. Only charge data found is for the S15 Falcon: 232 C (450 F) at ~54 % load, 100 % burner after a few seconds, 80 % at 160 C, 60 % at 182 C, 40 % by 199 C, 9:04 total (Royal). S35 charge UNKNOWN - calibrate."
+}

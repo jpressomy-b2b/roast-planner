@@ -1,0 +1,47 @@
+{
+ "name": "Aillio Bullet R2",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 1.0,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 250,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: Bullet IBTS drum preheat ~200-240 C at 350 g, 300-310 C at 1 kg -> ~250 at 500 g.",
+ "design": "electric",
+ "heat": {
+  "type": "electric_steps",
+  "w_max": 1700,
+  "watts": {
+   "P1": 170,
+   "P2": null,
+   "P3": 510,
+   "P4": null,
+   "P5": 850,
+   "P6": 1020,
+   "P7": 1190,
+   "P8": null,
+   "P9": 1530,
+   "P10": 1700
+  },
+  "_note": "10 induction power steps (manual VERIFIED). Watts are approximate (Green Coffee Collective, REPORTED); P2/P4/P8 not published - roughly ~170 W per step but not verified. R2 Pro: 14 steps, 2300 W, 1.2 kg. R1: P1-P9, ~1550 W."
+ },
+ "air": {
+  "type": "steps",
+  "names": [
+   "F1",
+   "F2",
+   "F3",
+   "F4",
+   "F5",
+   "F6",
+   "F7",
+   "F8",
+   "F9",
+   "F10",
+   "F11",
+   "F12"
+  ]
+ },
+ "_source": "https://www.sweetmarias.com/media/sebwite/productdownloads//b/u/bullet_r2_operation_manual_1.pdf (VERIFIED: 0.2-1.0 kg, 1700 W, 10 heat steps, 12 fan steps, preheat table, fan>=6 warning) ; https://greencoffeecollective.com/blogs/learn/moving-up-how-to-translate-your-bullet-r1-roast-profiles-to-the-r2-and-r2-pro (REPORTED watts)",
+ "_note": "Preheat (IBTS drum-surface reading, NOT a bean-probe charge) scales with batch - manual table: 350 g 200-240 C start P5-P7; 500 g 230-275 C start P8-P9; 1000 g 300-310 C. Manual example (R2 Pro 350 g light): preheat 220 C, P7 F2 D9 -> P6 F3 at 120 C -> P5 at 165 -> P4 at 190 -> F4 at 200; FC 196-204 C; drop 45-90 s after FC. Fan F6+ 'drastically' drops drum temp - treat fan as a heat brake. Low headroom (1.7 kW/kg): front-load energy; 1 kg reaches FC in 7-9 min. Drum D1-D9 (manual: D9 for the first 10 seasoning roasts; higher drum speed can give a more precise IBTS reading on small batches)."
+}

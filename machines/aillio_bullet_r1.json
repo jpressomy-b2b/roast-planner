@@ -1,0 +1,38 @@
+{
+ "name": "Aillio Bullet R1 (watts per P-step from Green Coffee Collective)",
+ "fc_c": 200,
+ "capacity_kg": 1.0,
+ "nominal_batch_kg": 0.5,
+ "base_charge_c": null,
+ "start_charge_c": 250,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: Bullet IBTS drum preheat ~200-240 C at 350 g, 300-310 C at 1 kg -> ~250 at 500 g.",
+ "heat": {
+  "type": "electric_steps",
+  "w_max": 1550,
+  "watts": {
+   "P1": 200,
+   "P3": 500,
+   "P5": 850,
+   "P6": 1000,
+   "P7": 1200,
+   "P9": 1550
+  },
+  "_note": "Only measured steps listed. Never map R1 steps to R2/R2 Pro by number - use watts."
+ },
+ "air": {
+  "type": "steps",
+  "names": [
+   "F1",
+   "F2",
+   "F3",
+   "F4",
+   "F5",
+   "F6",
+   "F7",
+   "F8",
+   "F9"
+  ],
+  "_note": "approximate - fans differ per unit"
+ },
+ "_note": "fc_c 200 is a placeholder: Bullet IBTS probe reads differently. Set fc_c to the FC temp YOUR probe shows."
+}

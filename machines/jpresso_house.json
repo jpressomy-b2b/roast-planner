@@ -1,0 +1,27 @@
+{
+ "name": "Jpresso house roaster (UNCALIBRATED - fill in)",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": null,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 205,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: Classic gas drum range 199-213 C (Rao TJ-067, Diedrich IR-12 210).",
+ "heat": {
+  "type": "scale",
+  "min": 0,
+  "max": 10,
+  "step": 0.5,
+  "law": "linear",
+  "_note": "Change to gas_pressure {unit kPa, p_max, p_min_flame} if the dial is gas pressure; law 'pressure' if a 0-10 dial sets gas pressure"
+ },
+ "air": {
+  "type": "scale",
+  "min": 0,
+  "max": 10,
+  "step": 1,
+  "_note": "Jason: airflow = FAN only, no damper. Units not given yet."
+ },
+ "density_bands": null,
+ "_source": "FC ~200 C and drop temps from Jason (memory jason_roast_levels_his_machine). Everything else unknown."
+}

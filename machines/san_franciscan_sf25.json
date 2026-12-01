@@ -1,0 +1,21 @@
+{
+ "name": "San Franciscan SF-25",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": null,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 200,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: SF-1 manual 177-204 C; classic drum range 199-213 C.",
+ "design": "drum_conduction",
+ "heat": {
+  "type": "percent",
+  "_note": "UNVERIFIED for SF-25. Only the old SF-1 lb manual expresses gas as % of maximum (50-80 % at charge, charge 177-204 C / 350-400 F). If your SF-25 shows a gas manometer, switch to gas_pressure (kPa, original in WC: 1 kPa = 4.015 in WC). Sister SF-75 supply: 7 in WC NG (1.74 kPa) / 11 in WC LP (2.74 kPa) - supply only."
+ },
+ "air": {
+  "type": "percent",
+  "_note": "VERIFIED: 'roasting air' fan % - start 100 %, never below 50 % with damper closed (lazy flames). In-roast airflow is the MECHANICAL DAMPER in the crossover pipe (positions not numbered); Magnehelic gauge at crossover end; keep drum under negative pressure. Drum speed % (start 50 %)."
+ },
+ "_source": "https://www.sanfranroaster.com/en/knowledge/how-should-i-use-the-roasting-air-and-drum-speed-controls (VERIFIED) ; https://www.sanfranroaster.com/san-franciscan-roaster-company-sf-25lb/12kg-coffee-roaster (page titled '12kg coffee roaster'; green batch range not confirmed) ; https://manuals.online/san-franciscan-roaster/kitchen-appliance/sf1-lb/user-manual/120s5 (VERIFIED, SF-1 only)",
+ "_note": "Classic heavy cast-iron style drum: high thermal momentum, make heat cuts early. Air/drum controls set the convection-vs-conduction balance; change them only after you can taste the effect (manufacturer advice). capacity_kg left null: model name is '25 lb' and a maker page is titled '12 kg', but no batch range was read."
+}

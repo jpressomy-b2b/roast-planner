@@ -1,0 +1,24 @@
+{
+ "name": "Toper TKM-SX 15",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 15,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 200,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: No published Toper charge. Direct-fire drum -> low end of classic gas range.",
+ "design": "drum_conduction",
+ "heat": {
+  "type": "gas_pressure",
+  "unit": "kPa",
+  "p_max": null,
+  "p_min_flame": null,
+  "_note": "Manual shows a flame-adjustment control plus a MAXIMUM-TEMPERATURE thermostat that cycles the burner; no burner pressure scale or kW rating published. If your panel has a manometer, record its max (full flame) and min (just before flame-out) here; convert mbar/10 or inWC/4.015 to kPa."
+ },
+ "air": {
+  "type": "percent",
+  "_note": "VERIFIED: Toper's roast record logs 'AIR FLOW (%) = rate of opening and closing of the exhaust flap'. A separate hot-air adjustment valve is closed for fast warm-up and reopened once preheated."
+ },
+ "_source": "https://cdn.shopify.com/s/files/1/0751/8080/2336/files/Toper_Shop_Roasters_User_Manual_v1.2024.pdf (VERIFIED: min load 1/2 drum, thermostat, exhaust-flap %, profile mode) ; https://www.exapro.com/toper-tkm-sx-15-gas-p260121185/ (REPORTED: up to 15 kg/batch gas)",
+ "_note": "Classic Turkish heavy drum: high momentum, cut heat early; Toper's own log asks when you reduce/shut burners after FC and SC - i.e., coasting on drum heat is normal. Minimum batch = half the drum (7.5 kg on SX15) - smaller batches are outside spec. Profile mode is temperature-milestone based (drop-in temp -> turnaround -> FC -> SC -> drop-out). Watch for scorching with high charge + closed flap."
+}

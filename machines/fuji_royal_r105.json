@@ -1,0 +1,27 @@
+{
+ "name": "Fuji Royal R-105",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 5,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 200,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: No published Fuji charge. Low end of classic gas range.",
+ "design": "drum_hybrid",
+ "heat": {
+  "type": "gas_pressure",
+  "unit": "kPa",
+  "p_max": null,
+  "p_min_flame": null,
+  "_note": "Machine has a gas pressure gauge (distributor page) but the unit and operating range are not published. LPG, 10.46 kW gas consumption. Fill p_max (full burner) and p_min_flame from your own gauge; if it reads mbar divide by 10, if inWC divide by 4.015."
+ },
+ "air": {
+  "type": "scale",
+  "min": null,
+  "max": null,
+  "step": null,
+  "_note": "Exhaust damper (Discovery lists it as standard; R-105 has an optional 'exhaust single' kit). Damper markings not published."
+ },
+ "_source": "https://sites.google.com/view/fujiroyal-th/r-105 (REPORTED, Thai distributor: 5 kg, direct-fired semi-hot-blast cylinder, LPG, 10.46 kW, gas pressure gauge, digital thermometer, AC100 V 330 W) ; https://sites.google.com/view/fujiroyal-th/หนาแรก/discovery (REPORTED: Discovery direct-fire semi-hot-blast, exhaust damper)",
+ "_note": "Direct-fired (perforated drum, flame reaches beans) with semi-hot-air: more radiant/convective than a solid classic drum and less thermal buffering - risk of scorching/tipping with high charge or heavy early flame; use the damper actively to manage flame heat (inference from Loring defects paper: directly heated metal + high charge + low air + heavy early burner = scorching; not a Fuji-published rule). Burner per kg ~2.1 kW/kg (lower headroom than most drums). No published charge temperature."
+}

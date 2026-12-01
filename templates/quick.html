@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Jpresso Roast Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600&family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #4E1F73; --purple-2: #6b3496; --purple-soft: #efe7f5;
+    --gold: #DAB07B; --gold-soft: #f6ecdd; --cream: #FAF7F2;
+    --ink: #2a2230; --muted: #6f6677; --line: #e4dccf; --white: #fff;
+    --ok: #2f7d4f; --warn: #b8641c; --bad: #a83232;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--cream); color: var(--ink);
+    font-family: "Josefin Sans", system-ui, sans-serif; font-size: 16px; line-height: 1.45; }
+  header { background: var(--purple); color: var(--white); padding: 16px 18px 0; }
+  header h1 { font-family: "Cinzel", serif; font-weight: 700; letter-spacing: .06em; margin: 0; font-size: 21px; }
+  header h1 span { color: var(--gold); }
+  header p { margin: 3px 0 10px; color: #e6dbef; font-size: 13px; }
+  nav { display: flex; gap: 4px; }
+  nav button { background: transparent; color: #e6dbef; border: none; border-bottom: 3px solid transparent;
+    border-radius: 0; padding: 10px 12px; font-size: 15px; }
+  nav button.on { color: var(--white); border-bottom-color: var(--gold); }
+  main { max-width: 760px; margin: 0 auto; padding: 16px 12px 70px; }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  h2 { font-family: "Cinzel", serif; font-size: 14px; letter-spacing: .08em; color: var(--purple); margin: 0 0 10px; text-transform: uppercase; }
+  h3 { font-size: 15px; margin: 14px 0 6px; color: var(--purple); }
+  .q { font-weight: 600; margin: 14px 0 8px; }
+  .q:first-child { margin-top: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { background: var(--white); border: 1.5px solid var(--line); color: var(--ink); border-radius: 22px;
+    padding: 9px 14px; font: inherit; font-size: 15px; cursor: pointer; }
+  .chip.on { background: var(--purple); border-color: var(--purple); color: var(--white); }
+  .chip small { opacity: .75; font-size: 12px; }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 9px; font: inherit; background: var(--white); }
+  input:focus, select:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; align-items: end; }
+  .row2 > div, .row3 > div { min-width: 0; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  button { font: inherit; font-weight: 600; cursor: pointer; }
+  .go { background: var(--purple); color: var(--white); border: none; border-radius: 12px; width: 100%;
+    padding: 14px; font-size: 17px; margin-top: 16px; }
+  .go:hover { background: var(--purple-2); }
+  .link { background: none; border: none; color: var(--purple); text-decoration: underline; padding: 0; font-size: 14px; }
+  .x { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; color: var(--muted); }
+  .hidden { display: none !important; }
+  details summary { cursor: pointer; color: var(--purple); font-weight: 600; font-size: 14px; }
+
+  .big { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 560px) { .big { grid-template-columns: repeat(2, 1fr); } }
+  .tile { background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+  .tile.main { background: var(--purple); border-color: var(--purple); color: var(--white); }
+  .tile .k { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+  .tile.main .k { color: var(--gold); }
+  .tile .v { font-family: "Cormorant Garamond", serif; font-size: 30px; font-weight: 600; line-height: 1.1; color: var(--purple); }
+  .tile.main .v { color: var(--white); }
+  .tile .s { font-size: 11.5px; color: var(--muted); }
+  .tile.main .s { color: #e6dbef; }
+
+  .phases { display: flex; height: 40px; border-radius: 10px; overflow: hidden; margin-top: 12px; font-size: 12.5px; }
+  .phases div { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 4px; white-space: nowrap; overflow: hidden; }
+  .ph1 { background: #f3e6c9; } .ph2 { background: #e3c48f; } .ph3 { background: var(--purple); color: var(--white); }
+  .phases b { font-size: 13.5px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 8px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+    border-bottom: 2px solid var(--gold); padding: 6px 5px; }
+  td { border-bottom: 1px solid var(--line); padding: 9px 5px; vertical-align: top; }
+  td.n { font-weight: 700; color: var(--purple); white-space: nowrap; }
+  td.t { font-weight: 600; white-space: nowrap; }
+  tr.key td { background: var(--gold-soft); }
+  .tw { overflow-x: auto; }
+  .warn { background: #fdf1e4; border: 1px solid #efcf9f; border-radius: 12px; padding: 12px 14px; }
+  .warn b { color: var(--warn); }
+  .bad { background: #fbeaea; border: 1px solid #e7b4b4; border-radius: 12px; padding: 12px 14px; color: var(--bad); }
+  .tip { background: var(--purple-soft); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+  .tip ul, .warn ul { margin: 6px 0 0; padding-left: 20px; }
+  .tip li, .warn li { margin-bottom: 4px; }
+
+  .fix { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; background: var(--white); overflow: hidden; }
+  .fix > button { width: 100%; text-align: left; background: var(--white); border: none; padding: 14px; font-size: 16px; display: flex; justify-content: space-between; }
+  .fix > button span { color: var(--muted); font-weight: 400; font-size: 13px; }
+  .fix .body { padding: 0 14px 14px; font-size: 14.5px; }
+  .fix .body b { color: var(--purple); }
+  .fix .body p { margin: 8px 0; }
+  .lbl { display: inline-block; font-size: 10.5px; font-weight: 600; border-radius: 20px; padding: 1px 8px; color: var(--white); background: var(--muted); vertical-align: 1px; }
+  .l-HOUSE { background: var(--gold); color: var(--ink); } .l-CONSENSUS { background: var(--ok); } .l-ESTIMATE { background: var(--warn); }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }
+  footer a { color: var(--purple); }
+
+  @media print { header nav, #tab-plan > .card:first-child, .noprint, footer { display: none !important; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>JPRESSO <span>ROAST GUIDE</span></h1>
+  <p>Has Garanti HGS 5 · 14-minute house roast · medium &amp; medium-dark</p>
+  <nav>
+    <button id="nav-plan" class="on">Plan a roast</button>
+    <button id="nav-fix">Fix my cup</button>
+    <button id="nav-set">My roaster</button>
+  </nav>
+</header>
+
+<main>
+<!-- ================= PLAN ================= -->
+<section id="tab-plan">
+  <div class="card">
+    <div class="q">1 · Where is the coffee from?</div>
+    <div class="chips" id="regions"></div>
+
+    <div class="q">2 · Process</div>
+    <div class="chips" id="procs"></div>
+
+    <div class="q">3 · Roast level</div>
+    <div class="chips" id="levels"></div>
+
+    <div class="q">4 · For</div>
+    <div class="chips" id="uses"></div>
+
+    <details style="margin-top:14px" id="moredet">
+      <summary>Altitude, density, batch (optional, makes it more accurate)</summary>
+      <div class="row2">
+        <div><label for="altitude">Altitude (m)</label><input id="altitude" type="number" inputmode="numeric"></div>
+        <div><label for="density">Density (g/L)</label><input id="density" type="number" inputmode="numeric"></div>
+      </div>
+      <div class="hint" id="denshint">Density is filled with a typical value for the origin (ESTIMATE). Weigh a 1 L jug of beans to replace it.</div>
+      <div class="row2">
+        <div><label for="moisture">Moisture (%)</label><input id="moisture" type="number" step="0.1" inputmode="decimal" placeholder="10.5"></div>
+        <div><label for="batch">Batch (kg)</label><input id="batch" type="number" step="0.1" inputmode="decimal" value="4"></div>
+      </div>
+    </details>
+
+    <div style="margin-top:14px"><button class="link" id="blendbtn" type="button">+ This is a blend (2 or more origins)</button></div>
+    <div id="blendbox" class="hidden">
+      <div class="hint">Add every origin in the blend with its share of the batch. Density is pre-filled with a typical value; replace it if you measured.</div>
+      <div id="blendrows"></div>
+      <button class="link" id="blendadd" type="button" style="margin-top:8px">+ add origin</button>
+    </div>
+
+    <button class="go" id="go" type="button">Show me the profile</button>
+  </div>
+  <div id="out"></div>
+</section>
+
+<!-- ================= FIX ================= -->
+<section id="tab-fix" class="hidden">
+  <div class="card">
+    <h2>What's wrong with the cup?</h2>
+    <div class="hint" style="margin-top:-4px">Tap a problem. Change ONE thing on the next batch, then cup again.</div>
+  </div>
+  <div id="fixes"></div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section id="tab-set" class="hidden">
+  <div class="card">
+    <h2>My roaster</h2>
+    <div class="hint">Saved on this phone. These two numbers turn the estimates into your exact figures.</div>
+    <label for="s_charge">Your usual charge for an average washed bean (&deg;C)</label>
+    <input id="s_charge" type="number" inputmode="numeric" placeholder="empty = 205 °C estimate">
+    <label for="s_pmax">Gas gauge reading at FULL flame (kPa)</label>
+    <input id="s_pmax" type="number" step="0.1" inputmode="decimal" placeholder="e.g. 4.0">
+    <div class="hint">With this, gas is shown in kPa. Without it, gas is shown as a share of full-flame pressure (e.g. 0.42 × full).</div>
+    <label for="s_machine">Roaster</label>
+    <select id="s_machine"></select>
+    <button class="go" id="s_save" type="button">Save</button>
+    <div class="hint" id="s_msg"></div>
+  </div>
+  <div class="card">
+    <h2>Why gas isn't "half = half"</h2>
+    <div style="font-size:14.5px">Gas flow rises with the square root of pressure. Half the heat = about <b>25 %</b> of full-flame pressure, not 50 %. That is why the numbers below the halfway mark look small.</div>
+  </div>
+</section>
+
+<footer>Starting profile only. The cup decides. · <a href="advanced">Advanced planner</a></footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "text") n.textContent = attrs[k]; else if (k === "html") n.innerHTML = attrs[k];
+      else if (k === "class") n.className = attrs[k]; else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  // ---------------------------------------------------------------------
+  // Origins. Density = TYPICAL Sinar-style value for that origin (ESTIMATE:
+  // a guide only, real lots vary +-30 g/L). Altitude = typical growing height.
+  // ---------------------------------------------------------------------
+  var REGIONS = [
+    { id: "brazil",    name: "Brazil",        alt: 1100, dens: 670, proc: "natural" },
+    { id: "ethiopia",  name: "Ethiopia",      alt: 1950, dens: 730, proc: "washed" },
+    { id: "kenya",     name: "Kenya",         alt: 1750, dens: 745, proc: "washed" },
+    { id: "colombia",  name: "Colombia",      alt: 1650, dens: 715, proc: "washed" },
+    { id: "guatemala", name: "Guatemala",     alt: 1600, dens: 720, proc: "washed" },
+    { id: "costarica", name: "Costa Rica",    alt: 1500, dens: 715, proc: "honey" },
+    { id: "honduras",  name: "Honduras",      alt: 1400, dens: 705, proc: "washed" },
+    { id: "peru",      name: "Peru",          alt: 1550, dens: 705, proc: "washed" },
+    { id: "rwanda",    name: "Rwanda / Burundi", alt: 1700, dens: 725, proc: "washed" },
+    { id: "sumatra",   name: "Sumatra",       alt: 1300, dens: 680, proc: "wet_hulled" },
+    { id: "india",     name: "India",         alt: 1100, dens: 680, proc: "washed" },
+    { id: "vietnam",   name: "Vietnam / Laos", alt: 1200, dens: 690, proc: "natural" },
+    { id: "yunnan",    name: "China Yunnan",  alt: 1400, dens: 705, proc: "washed" },
+    { id: "png",       name: "Papua New Guinea", alt: 1500, dens: 700, proc: "washed" },
+    { id: "other",     name: "Other",         alt: null, dens: null, proc: "washed" }
+  ];
+  var PROCS = [["washed", "Washed"], ["natural", "Natural"], ["honey", "Honey"], ["anaerobic", "Anaerobic"], ["wet_hulled", "Wet-hulled"], ["decaf", "Decaf"]];
+  var LEVELS = [["medium", "Medium", "drop 220–224 °C"], ["medium_dark", "Medium-dark", "drop 231 °C max"]];
+  var USES = [["espresso", "Espresso"], ["omni", "Omni"], ["filter", "Filter"]];
+  var regionById = {}; REGIONS.forEach(function (r) { regionById[r.id] = r; });
+
+  var state = store.get("rq_state", { region: "colombia", proc: "washed", level: "medium", use: "espresso" });
+  var settings = store.get("rq_settings", { charge: null, pmax: null, machine: "has_garanti_5kg_gas" });
+
+  function chips(boxId, items, key, onPick) {
+    var box = $(boxId); box.innerHTML = "";
+    items.forEach(function (it) {
+      var b = el("button", { type: "button", class: "chip" + (state[key] === it[0] ? " on" : "") }, [it[1], it[2] ? el("small", { text: " · " + it[2] }) : null]);
+      b.onclick = function () { state[key] = it[0]; store.set("rq_state", state); if (onPick) onPick(it[0]); drawChips(); };
+      box.appendChild(b);
+    });
+  }
+  function drawChips() {
+    chips("regions", REGIONS.map(function (r) { return [r.id, r.name]; }), "region", function (id) {
+      var r = regionById[id]; state.proc = r.proc; fillRegion(r);
+    });
+    chips("procs", PROCS, "proc");
+    chips("levels", LEVELS, "level");
+    chips("uses", USES, "use");
+  }
+  function fillRegion(r) {
+    $("altitude").value = r.alt || "";
+    $("density").value = r.dens || "";
+  }
+
+  // ---------------- blend rows ----------------
+  function blendRow(c) {
+    c = c || {};
+    var sel = el("select", {}, REGIONS.filter(function (r) { return r.id !== "other"; }).map(function (r) {
+      return el("option", { value: r.id, text: r.name });
+    }));
+    if (c.region) sel.value = c.region;
+    var d = el("input", { type: "number", inputmode: "numeric", placeholder: "g/L" });
+    var p = el("input", { type: "number", inputmode: "numeric", placeholder: "%" });
+    d.value = c.density || (regionById[sel.value] || {}).dens || "";
+    p.value = c.pct || "";
+    sel.onchange = function () { d.value = regionById[sel.value].dens; };
+    var x = el("button", { type: "button", class: "x", text: "✕" });
+    var row = el("div", { class: "row3" }, [
+      el("div", {}, [el("label", { text: "Origin" }), sel]),
+      el("div", {}, [el("label", { text: "Density" }), d]),
+      el("div", {}, [el("label", { text: "% of batch" }), p]),
+      el("div", {}, [x])
+    ]);
+    x.onclick = function () { row.remove(); };
+    $("blendrows").appendChild(row);
+  }
+  function readBlend() {
+    if ($("blendbox").classList.contains("hidden")) return [];
+    var out = [];
+    Array.prototype.forEach.call($("blendrows").children, function (row) {
+      var s = row.querySelector("select"), ins = row.querySelectorAll("input");
+      var d = parseFloat(ins[0].value), p = parseFloat(ins[1].value);
+      if (d && p) out.push({ region: s.value, name: regionById[s.value].name, density: d, pct: p });
+    });
+    return out;
+  }
+  $("blendbtn").onclick = function () {
+    var box = $("blendbox"), on = box.classList.contains("hidden");
+    box.classList.toggle("hidden", !on);
+    $("blendbtn").textContent = on ? "– Not a blend" : "+ This is a blend (2 or more origins)";
+    if (on && !$("blendrows").children.length) { blendRow({ region: "brazil", pct: 60 }); blendRow({ region: "ethiopia", pct: 40 }); }
+  };
+  $("blendadd").onclick = function () { if ($("blendrows").children.length < 6) blendRow(); };
+
+  // ---------------- tabs ----------------
+  ["plan", "fix", "set"].forEach(function (t) {
+    $("nav-" + t).onclick = function () {
+      ["plan", "fix", "set"].forEach(function (u) {
+        $("tab-" + u).classList.toggle("hidden", u !== t); $("nav-" + u).classList.toggle("on", u === t);
+      });
+      window.scrollTo(0, 0);
+    };
+  });
+
+  // ---------------- planning ----------------
+  function num(id) { var v = parseFloat($(id).value); return isNaN(v) ? null : v; }
+  function baseBean() {
+    var r = regionById[state.region] || {};
+    var b = { origin: r.name, process: state.proc, level: state.level, use: state.use, density_method: "sinar" };
+    if (num("altitude") != null) b.altitude = num("altitude");
+    if (num("density") != null) b.density = num("density");
+    if (num("moisture") != null) b.moisture = num("moisture");
+    b.batch_kg = num("batch") || 4;
+    if (settings.charge) b.base_charge_c = settings.charge;
+    return b;
+  }
+  function callPlan(bean) {
+    return fetch("api/plan", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ bean: bean, machine_id: settings.machine || "has_garanti_5kg_gas" }) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "error"); return j; }); });
+  }
+  function secs(t) { var m = String(t).replace(/[^0-9:]/g, "").split(":"); return (+m[0]) * 60 + (+m[1] || 0); }
+  function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+
+  // "0.42 x Pmax" -> "1.7 kPa" when the full-flame reading is known
+  function gas(native) {
+    var m = /([0-9.]+)\s*x\s*Pmax/.exec(native || "");
+    if (!m) return native === "-" ? "off" : native;
+    var f = parseFloat(m[1]);
+    if (settings.pmax) return (f * settings.pmax).toFixed(1) + " kPa";
+    return f.toFixed(2) + " × full";
+  }
+
+  $("go").onclick = function () {
+    var out = $("out"); out.innerHTML = "";
+    out.appendChild(el("div", { class: "card", text: "Working…" }));
+    var blend = readBlend();
+    var bean = baseBean();
+    var jobs = [];
+    var spread = 0;
+    if (blend.length >= 2) {
+      var ds = blend.map(function (c) { return c.density; });
+      spread = Math.max.apply(null, ds) - Math.min.apply(null, ds);
+      bean.components = blend.map(function (c) { return { name: c.name, density: c.density, pct: c.pct }; });
+      bean.origin = blend.map(function (c) { return c.name; }).join(" + ");
+      delete bean.density; delete bean.altitude;
+      jobs.push(callPlan(bean));
+      if (spread >= 30) {
+        blend.forEach(function (c) {
+          var r = regionById[c.region];
+          jobs.push(callPlan({ origin: c.name, process: r.proc, level: state.level, use: state.use, density: c.density,
+            density_method: "sinar", batch_kg: bean.batch_kg, base_charge_c: bean.base_charge_c }));
+        });
+      }
+    } else {
+      jobs.push(callPlan(bean));
+    }
+    store.set("rq_state", state);
+    Promise.all(jobs).then(function (res) {
+      out.innerHTML = "";
+      if (blend.length >= 2 && spread >= 30) {
+        out.appendChild(el("div", { class: "bad" }, [
+          el("b", { text: "These origins are " + Math.round(spread) + " g/L apart. Roast them SEPARATELY, then blend." }),
+          el("div", { style: "margin-top:6px;font-size:14px", text: "Together, the soft bean runs darker than the dense one: that is where oil, tipping and bitterness come from. Below: one profile per origin, then the 'must roast together' version." })
+        ]));
+        res.slice(1).forEach(function (p, i) { out.appendChild(card(p, blend[i].name + " (" + blend[i].pct + " % of blend, roast alone)", null)); });
+        out.appendChild(card(res[0], "If you must roast them together", [
+          "Drop 2 °C lower than shown (protects the soft bean).",
+          "Last gas cut 75 s before first crack, not 60 s.",
+          "Fan to 8–10 as soon as the crack is rolling.",
+          "Pick out broken beans and small screens from the soft origin."
+        ]));
+      } else {
+        out.appendChild(card(res[0], (bean.origin || "Coffee") + " · " + labelOf(PROCS, state.proc), null));
+      }
+      out.scrollIntoView({ behavior: "smooth" });
+    }).catch(function (e) {
+      out.innerHTML = ""; out.appendChild(el("div", { class: "bad", text: "Could not plan: " + e.message }));
+    });
+  };
+  function labelOf(list, id) { var f = list.filter(function (x) { return x[0] === id; })[0]; return f ? f[1] : id; }
+
+  function card(p, title, extraTips) {
+    var t = p.targets, total = secs(t.total), y = secs(t.yellowing), fc = secs(t.first_crack);
+    var dry = y, mai = fc - y, dev = total - fc;
+    var est = p.charge && p.charge.indexOf("estimate") >= 0;
+    var c = el("div", { class: "card" });
+    c.appendChild(el("h2", { text: title }));
+    c.appendChild(el("div", { class: "hint", style: "margin:-6px 0 10px", text:
+      labelOf(LEVELS, state.level) + " · " + labelOf(USES, state.use) +
+      (p.blend ? " · blend avg " + p.blend.mean + " g/L" : (p.bean && p.bean.density ? " · " + p.bean.density + " g/L" : "")) +
+      (p.density_band ? " (" + p.density_band + ")" : "") + (p.batch_fill_pct ? " · " + (p.bean.batch_kg || "") + " kg" : "") }));
+    c.appendChild(el("div", { class: "big" }, [
+      tile("Charge", p.charge_c != null ? Math.round(p.charge_c) + " °C" : "—", est ? "estimate · set yours in My roaster" : "from your usual charge", true),
+      tile("1st crack", t.first_crack, "~" + Math.round(t.first_crack_c) + " °C"),
+      tile("Drop", Math.round(t.drop_c) + " °C", "at " + t.total),
+      tile("Development", Math.round(t.dtr_pct) + " %", t.development + " after 1st crack")
+    ]));
+    // phase bar
+    c.appendChild(el("div", { class: "phases" }, [
+      el("div", { class: "ph1", style: "flex:" + dry }, [el("b", { text: mmss(dry) }), "Drying"]),
+      el("div", { class: "ph2", style: "flex:" + mai }, [el("b", { text: mmss(mai) }), "Maillard"]),
+      el("div", { class: "ph3", style: "flex:" + dev }, [el("b", { text: mmss(dev) }), "Development"])
+    ]));
+    c.appendChild(el("div", { class: "hint", text: "Drying " + Math.round(dry / total * 100) + " % · Maillard " +
+      Math.round(mai / total * 100) + " % · Development " + Math.round(dev / total * 100) + " % of " + t.total }));
+    // steps
+    var tb = el("tbody");
+    p.steps.forEach(function (s) {
+      var key = /CHARGE|YELLOW|LAST|FIRST CRACK|DROP/.test(s.event);
+      tb.appendChild(el("tr", { class: key ? "key" : "" }, [
+        el("td", { class: "t", text: s.time }), el("td", { text: friendly(s.event) }),
+        el("td", { class: "n", text: gas(s.heat) }), el("td", { class: "n", text: s.air === "-" ? "10" : s.air })
+      ]));
+    });
+    c.appendChild(el("h3", { text: "Gas & fan" }));
+    c.appendChild(el("div", { class: "tw" }, [el("table", {}, [
+      el("thead", {}, [el("tr", {}, ["Time", "What to do", "Gas", "Fan 0–10"].map(function (h) { return el("th", { text: h }); }))]), tb])]));
+    // rules
+    var tips = ["Never add gas during first crack. No changes from 45 s before to 45 s after it.",
+      "Check time to yellowing: within ±30 s of " + t.yellowing + ". If not, change the CHARGE next batch.",
+      "Exhaust temp should stop rising at / just before first crack (peaks 2 min early = too much fan)."];
+    if (state.level === "medium_dark") tips.unshift("231 °C is the HARD MAX. Past it the beans turn oily.");
+    (extraTips || []).forEach(function (x) { tips.unshift(x); });
+    c.appendChild(el("div", { class: "tip", style: "margin-top:12px" }, [el("b", { text: "Remember" }),
+      el("ul", {}, tips.map(function (x) { return el("li", { text: x }); }))]));
+    var w = (p.warnings || []).filter(function (x) { return !/UNCALIBRATED|ESTIMATE \(no usual charge/.test(x); });
+    if (w.length) c.appendChild(el("div", { class: "warn", style: "margin-top:10px" }, [el("b", { text: "Watch out" }),
+      el("ul", {}, w.map(function (x) { return el("li", { text: x }); }))]));
+    return c;
+  }
+  function tile(k, v, s, main) {
+    return el("div", { class: "tile" + (main ? " main" : "") }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), el("div", { class: "s", text: s })]);
+  }
+  function friendly(ev) {
+    return ({ "CHARGE": "Charge", "CHARGE + SOAK": "Charge, soak at low gas", "after soak": "Bring gas in",
+      "YELLOWING / colour change": "Yellow: main gas cut", "FIRST CRACK": "First crack: hands off",
+      "crack rolling (+45 s)": "Crack rolling: ease off, open fan", "DROP": "Drop", "turning point": "Turning point (no change)" })[ev] ||
+      (/before FC/.test(ev) ? ev.replace("before FC", "before 1st crack: LAST gas cut") : ev);
+  }
+
+  // ---------------- fix my cup ----------------
+  // Labels: HOUSE = Jason's own numbers; CONSENSUS = most expert sources agree; ESTIMATE = our starting guess.
+  var FIXES = [
+    { t: "Not sweet enough", s: "flat, little caramel",
+      cause: "Maillard too short, or the end of the roast went flat (baked).",
+      fix: "Add 20–30 s to Maillard: make the yellowing gas cut 5 % earlier. Keep development % the same.",
+      avoid: "Bean temperature must keep rising all the way to drop. Never let it go flat.", lbl: "CONSENSUS" },
+    { t: "Bitter, not sweet", s: "harsh, ashy",
+      cause: "Development too long or drop too hot.",
+      fix: "Drop 10–15 s earlier, or 1–2 °C lower.",
+      avoid: "Stay inside the house drop: medium 220–224 °C, medium-dark 231 °C max.", lbl: "HOUSE" },
+    { t: "Sour, grassy, thin", s: "underdeveloped",
+      cause: "Too little development, or not enough heat early (often the first batch of the day).",
+      fix: "Add 10–15 s of development and a little more gas in the first half.",
+      avoid: "Warm the roaster up properly; use the same between-batch routine every batch.", lbl: "CONSENSUS" },
+    { t: "Thin body / short aftertaste", s: "watery, finish disappears",
+      cause: "Development too short, or rushed to first crack.",
+      fix: "Medium: drop 1–2 °C higher (still ≤ 224 °C). Or lengthen Maillard by 20 s.",
+      avoid: "Don't rush the middle of the roast; aim for the phase times the planner shows.", lbl: "CONSENSUS" },
+    { t: "Dry, cardboard, flat (baked)", s: "no life in the cup",
+      cause: "The temperature rise stalled or went flat after first crack.",
+      fix: "More gas early. Make the LAST cut 60 s before first crack, not during it.",
+      avoid: "Few, decisive gas moves. Don't keep trimming gas in small steps late in the roast.", lbl: "CONSENSUS" },
+    { t: "Oily beans", s: "shine on the surface",
+      cause: "Past 231 °C, development too long, slow cooling, warm storage, or a soft bean roasted with a dense one.",
+      fix: "Hard stop at 231 °C. Development 25 % for medium-dark. Drop soft / natural blends 1–2 °C lower. Cool fast: cooling tray full.",
+      avoid: "Oil right at drop = roast. Oil only after 3–7 days = cooling / storage (keep roasted coffee below ~25 °C). Blends more than 30 g/L apart: roast separately.", lbl: "HOUSE" },
+    { t: "Blend oils at medium (e.g. Brazil + Ethiopia)", s: "some beans darker than others",
+      cause: "Soft Brazil (~670 g/L) runs ahead of dense Ethiopia (~730 g/L). At 222 °C the Brazil is already near medium-dark.",
+      fix: "Roast separately: Brazil charge ~190–197 °C + 30 s soak, drop 220–222 °C (go lower if oil still shows), DTR 18–19 %. Ethiopia charge ~210–213 °C, drop 222–224 °C, DTR 19–20 %. Blend after cooling.",
+      avoid: "If you must roast together: drop 2 °C lower, last cut 75 s before first crack, fan 8–10 once the crack rolls, remove broken beans.", lbl: "CONSENSUS" },
+    { t: "Scorched", s: "dark patches on the flat side",
+      cause: "Charge too hot, too little fan at charge, or batch too small.",
+      fix: "Charge 5–10 °C lower. Fan 3 at charge (not 0–2).",
+      avoid: "Keep batches at 3 kg or more. The Has Garanti works best at 4–5 kg.", lbl: "CONSENSUS" },
+    { t: "Tipped", s: "burnt ends of the beans",
+      cause: "Too much gas while drying.",
+      fix: "Charge 5 °C lower, or 10 % less gas at charge. Soft / natural beans: 30–45 s soak at low gas.",
+      avoid: "Use the planner's soak for soft, natural and anaerobic lots.", lbl: "CONSENSUS" },
+    { t: "Burnt-sharp after first crack", s: "temperature shot up at the end",
+      cause: "Gas added or held during first crack (the 'flick').",
+      fix: "Last gas cut 60 s before first crack (75 s for dense beans). No changes ±45 s around it.",
+      avoid: "Raise fan at yellowing, not at first crack onset; open fan fully only when the crack is rolling.", lbl: "CONSENSUS" },
+    { t: "Smoky", s: "smoke taste",
+      cause: "Too little fan.",
+      fix: "Fan up one step from yellowing onward.",
+      avoid: "Exhaust temp still rising at drop = too little fan.", lbl: "CONSENSUS" }
+  ];
+  FIXES.forEach(function (f) {
+    var body = el("div", { class: "body hidden" }, [
+      el("p", {}, [el("b", { text: "Why: " }), f.cause]),
+      el("p", {}, [el("b", { text: "Next batch: " }), f.fix]),
+      el("p", {}, [el("b", { text: "Avoid it: " }), f.avoid]),
+      el("span", { class: "lbl l-" + f.lbl, text: f.lbl })
+    ]);
+    var b = el("button", { type: "button" }, [f.t, el("span", { text: f.s })]);
+    b.onclick = function () { body.classList.toggle("hidden"); };
+    $("fixes").appendChild(el("div", { class: "fix" }, [b, body]));
+  });
+
+  // ---------------- settings ----------------
+  function loadSettings() {
+    $("s_charge").value = settings.charge || "";
+    $("s_pmax").value = settings.pmax || "";
+  }
+  $("s_save").onclick = function () {
+    var c = parseFloat($("s_charge").value), pm = parseFloat($("s_pmax").value);
+    settings.charge = c >= 100 && c <= 300 ? c : null;
+    settings.pmax = pm > 0 ? pm : null;
+    settings.machine = $("s_machine").value || "has_garanti_5kg_gas";
+    store.set("rq_settings", settings);
+    $("s_msg").textContent = "Saved ✓";
+  };
+  fetch("api/machines").then(function (r) { return r.json(); }).then(function (list) {
+    list.forEach(function (m) { $("s_machine").appendChild(el("option", { value: m.id, text: m.name })); });
+    $("s_machine").value = settings.machine || "has_garanti_5kg_gas";
+  });
+
+  drawChips();
+  fillRegion(regionById[state.region] || REGIONS[3]);
+  loadSettings();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+ "name": "Generic 0-10 dials (heat linear to power, fan 0-10)",
+ "fc_c": 200,
+ "capacity_kg": null,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 205,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: Classic gas drum range 199-213 C (Rao TJ-067, Diedrich IR-12 210).",
+ "heat": {
+  "type": "scale",
+  "min": 0,
+  "max": 10,
+  "step": 0.5,
+  "law": "linear"
+ },
+ "air": {
+  "type": "scale",
+  "min": 0,
+  "max": 10,
+  "step": 1
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "name": "Has Garanti HGS 5 (5 kg gas drum) - Jpresso house roaster",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 5,
+ "nominal_batch_kg": 4.0,
+ "house_levels": {
+  "medium": {
+   "drop_c": [
+    220,
+    224
+   ],
+   "dtr": [
+    18,
+    20
+   ],
+   "label": "HOUSE (Jason 11-30, his Has Garanti: drop 220-224 C; DTR 18-20 % from 10-30)"
+  },
+  "medium_dark": {
+   "drop_c": [
+    231,
+    231
+   ],
+   "dtr": [
+    25,
+    28
+   ],
+   "label": "HOUSE (Jason 11-30, his Has Garanti: drop 231 C, Agtron ~57-58; DTR 25-28 % from 10-30)"
+  }
+ },
+ "drop_max_c": 231,
+ "_drop_max_note": "Jason 11-30: past 231 C (Agtron ~57-58) the beans turn very oily, which customers don't like. Jpresso pre-blends several origins (mixed density) and roasts them together.",
+ "house_total_s": 840,
+ "_house_total_note": "Jason 11-30: target total roast time on the Has Garanti is 14 min.",
+ "base_charge_c": null,
+ "start_charge_c": 205,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: No published HGS 5 charge (manual says 160, one user 270 on another probe). Classic gas drum range 199-213 C used.",
+ "heat": {
+  "type": "gas_pressure",
+  "unit": "kPa",
+  "p_max": null,
+  "p_min_flame": null,
+  "_note": "Atmospheric burner with pilot, 'Burner Adjust' knob (no scale in manual). Burner 11,000-22,000 kcal/h = 12.8-25.6 kW (distributor). A gas gauge is NOT standard - AU dealer: add a low-pressure gauge. Gas trains differ by market: newer units' regulators rated 2.75 kPa LPG / 1.1 kPa NG; older units used high-pressure burners up to 70-75 kPa (some capped 40-50 kPa). Manual: supply <= 50 mbar (5 kPa). p_max/p_min_flame left null because the owner's gas train is unknown - read his gauge at full knob and at the lowest stable flame."
+ },
+ "air": {
+  "type": "scale",
+  "min": 0,
+  "max": 10,
+  "step": 1,
+  "_note": "Has Garanti manual (HSR range, install section covers 'hgs - hsr'): speed-controlled panels have an 'Air Flow Adjust' dial, 10 = fully open; manual machines use an exhaust FLAP (CLOSE / 1/2 / OPEN); PLC machines show air in % (20/50/100). Manual routine: preheat at 5, charge at 3 (20 % / flap closed), full open 1 min to clear dust, back to 5, full open at drop. Confirm which panel the owner's HGS 5 has. HGS series = 3 motors + 1 fan, so the cooling tray likely shares the fan (inference - verify)."
+ },
+ "_source": "Burner kcal, motors, 5 kg / 12-15 min (also '18-22 dk'): https://www.cuppachoice.com/hgs-5kg-coffee-roasting-machine . Manual (HSR 1-20 kg, atmospheric burner, air 0-10 dial, charge at 160 C machine temp, supply <=50 mbar): https://coffeesnobs.com.au/filedata/fetch?id=983380 . Gas pressures, gauge advice: https://coffeesnobs.com.au/forum/equipment/roasters/27296-has-garanti-roaster-discussion-thread/page7 . 1 fan system: https://www.wotol.com/product/has-garanti-roaster/2618562 . Cropster BT+ET over Modbus serial: https://help.cropster.com/en/knowledge/has-garanti-roasting-intelligence-ri-setup . Full notes: ../04_machines_bideli_hasgaranti_dongyi.md",
+ "_note": "Manual says charge when machine/bean temp reads 160 C - a factory instruction, not a specialty-profile charge temp, so base_charge_c left null. Users: thin drum gains/loses heat fast, responds faster to gas/air than a Diedrich; airflow fully open by ~165 C BT; one user on an older 70 kPa unit ran 40 kPa preheat / 30 kPa at charge / 20 kPa at early FC. Forum (2006): works best at 4-5 kg, <1 kg 'very difficult'. Displays BT + Air Flow (exhaust) temp. Probe type/depth UNKNOWN. Do not confuse with Garanti (Focha) roasters - different company.",
+ "_nominal_note": "nominal_batch_kg = default batch when none is given (2006 forum: works best at 4-5 kg) - Claude's working default, not a spec. Set to your usual batch."
+}

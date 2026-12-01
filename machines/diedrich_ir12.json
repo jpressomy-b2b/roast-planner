@@ -1,0 +1,13 @@
+{
+ "name": "Diedrich IR-12",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 12,
+ "nominal_batch_kg": null,
+ "base_charge_c": 213,
+ "design": "infrared",
+ "heat": {"type": "gas_pressure", "unit": "kPa", "p_max": 1.49, "p_min_flame": null, "_note": "Original unit in WC on the burner manometer. Manual: ~6 in WC (15 mbar) NG / 10 in WC (25 mbar) LP with burners full -> p_max 1.49 kPa NG; use 2.49 kPa for LP. Minimum flame pressure not published. Royal Coffee logs gas on Diedrich as 30 % (idle) / 70 % / 100 % of the flame control - if the roaster thinks in %, map 100 % = p_max via law 'pressure'."},
+ "air": {"type": "steps", "names": ["THROUGH COOLING BIN (20% drum / 80% bin)", "50/50", "THROUGH ROASTING DRUM (80% drum / 20% bin)"]},
+ "_source": "https://cdn.shopify.com/s/files/1/0751/8080/2336/files/Diedrich_IR-24_Manual.pdf (VERIFIED: manometer readings, 415 F preheat, air-lever split, procedure) ; https://cdn.shopify.com/s/files/1/0751/8080/2336/files/Diedrich_IR-12M-Guide_2018.pdf (VERIFIED: 0.25-12 kg, 90,000 BTU/h, 13-16 min to 227 C) ; Royal Coffee Crown Jewel IR-5 sheets in 03_profiles_dataset.csv (REPORTED)",
+ "_note": "base_charge_c 213 = manual's empty-drum preheat (415 F), not a bean-probe charge for specialty light roasts; Royal IR-5 BT charges span 191-238 C (most 199-227). IR burners + heat-retaining drum: cut gas BEFORE caramelisation and coast; Royal often charges with burners off/idle, full gas from TP for ~3-4 min, then steps down and kills burners 30 s-2 min before FC. Air: cooling-bin/closed at charge, 50/50 at yellow or colour change, drum (full) by FC. Larger batches tolerate more burner without accelerating."
+}

@@ -1,0 +1,13 @@
+{
+ "name": "IKAWA Pro50 / Pro100",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 0.06,
+ "nominal_batch_kg": 0.05,
+ "base_charge_c": null,
+ "design": "fluid_bed",
+ "heat": {"type": "scale", "min": null, "max": null, "step": 0.1, "law": "linear", "_note": "NOT a power control. Heat is a TEMPERATURE SET-POINT CURVE (deg C) on the exhaust OR inlet sensor (Pt1000), up to 20 points per sensor line; a PID drives the 1.35-1.7 kW heater. The adapter should emit (time_s, set-point C) pairs, not a power level. Min/max set-point limits not published."},
+ "air": {"type": "percent", "_note": "Fan % with up to 10 airflow points (VERIFIED). Royal profiles: 69-100 % in the first minute, ~65-90 % later."},
+ "_source": "https://cdn.shopify.com/s/files/1/0007/9754/0412/files/IKAWA_Pro_Series_Brochure.pdf (VERIFIED: Pro50 60 g cap/50 g recommended, Pro100 120/100 g, sensors, 20 temp points, 10 airflow points, PID fan) ; Royal Coffee IKAWA share links in 03_profiles_dataset.csv (REPORTED)",
+ "_note": "Fluid bed: no drum, no conduction, no charge temperature - beans are dropped into the running air stream. Royal exhaust profiles start at 135-165 C, dip to ~93-107 C at ~20 s, then ramp; 6:00-7:00 total. High fan early to fluidise heavy wet beans, reduce as density falls. Inlet profiles track set-points more tightly than exhaust (forum). Pro100 = 0.12 kg cap / 0.1 kg nominal."
+}

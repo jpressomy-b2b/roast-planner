@@ -1,0 +1,21 @@
+{
+ "name": "Santoker R-series (R1 / R3)",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 1.2,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 190,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: Santoker WS-R3 manual: charge 180-200 C.",
+ "design": "drum_hybrid",
+ "heat": {
+  "type": "percent",
+  "_note": "UNVERIFIED: owners describe 'power' and 'fan' settings; no official scale found. R1 is sold as gas OR electric - electric versions may show power %, gas versions may show a pressure gauge. Check the panel and replace this block."
+ },
+ "air": {
+  "type": "percent",
+  "_note": "UNVERIFIED (owners report adjusting 'fan')."
+ },
+ "_source": "https://www.parchmen.co/products/santoker-r1-small-production-roaster-200-to-1200g (REPORTED: R1 0.2-1.2 kg, gas or electric; R500 0.1-0.7 kg; R3 0.5-3.2 kg, 12-18 min) ; Santoker WS-R3 manual via manuals.plus (REPORTED: charge typically 180-200 C) ; https://www.home-barista.com/roasting/first-roast-with-santoker-x3-t99959.html (REPORTED owner habits)",
+ "_note": "Capacity is the R1 (1.2 kg); R3 = 3.2 kg. Heat-transfer split not published - 'drum_hybrid' is a placeholder. Owners preheat on high power + high fan, then reduce, and soak ~20 min so drum metal stabilises before charging. WS-R3 manual: charge typically 180-200 C (not pinned as base_charge_c because model/probe differ)."
+}

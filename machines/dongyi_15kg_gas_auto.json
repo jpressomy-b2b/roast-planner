@@ -1,0 +1,23 @@
+{
+ "name": "Dongyi 15 kg gas drum, automatic (DY-15 or REEKSS X15 PRO/ULTRA - confirm)",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 16,
+ "nominal_batch_kg": 10.0,
+ "base_charge_c": null,
+ "start_charge_c": 200,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: No published 15 kg charge (DY-1 users told >=190). Low end of classic gas range (scorch risk).",
+ "heat": {
+  "type": "percent",
+  "_note": "UNCONFIRMED UNIT. Dongyi pages say fire is set via a 'digital electronic modulating valve' (DY-15) / 'Firepower' setting on a Siemens PLC touchscreen (REEKSS PRO) or PC (ULTRA); a 120 kg sibling uses a magnetic valve. No page states whether the screen shows %, kPa or steps - 'percent' is a placeholder: owner must read his screen and gas gauge (if any). Burner: cast-iron 'Taiwan' blue-flame burner; rated kW UNKNOWN; gas use 1.1 kg/h LPG. If a gauge reads mbar divide by 10 for kPa."
+ },
+ "air": {
+  "type": "hz",
+  "min": null,
+  "max": null,
+  "_note": "Exhaust fan on a 3-phase VFD (inverter) with electronic throttle knob - Hz range UNKNOWN (and the PLC may display % instead). Cooling tray has its own 750 W fan, not shared with the drum."
+ },
+ "_source": "DY-15kg 4-16 kg/batch, 12-15 min after preheat, LPG/NG, cast-iron burner, 1.1 kg/h gas, VFD exhaust, separate 750 W cooling fan, double-wall 304 drum, PID + Bluetooth/USB Artisan: https://www.dongyiguoji.com/DY-15KG_ELECTRIC_-_GAS_COFFEE_ROASTER.html . Automatic line REEKSS X15/X15 PRO (Siemens PLC, copy curve)/X15 ULTRA (PC, auto profile repeat >98%): https://www.dongyiguoji.com/X-6KG_REEKSS_AUTOMATIC_COFFEE_ROASTER.html and https://www.dongyiguoji.com/X-30KG_60KG_120KG_200KG_REEKSS_AUTOMATIC_COFFEE_ROASTER.html . Full notes: ../04_machines_bideli_hasgaranti_dongyi.md",
+ "_note": "Brand/model ambiguous: Nanyang Dongyi sells Dongyi, REEKSS and Yoshan badges (forum users say Dongyi ~ Yoshan, same parts). No 15 kg charge temp, FC temp or curve published. Yoshan DY-1 (1 kg sibling) user with tipping was told to charge >=190 C - not transferable to 15 kg. Owners report budget build: bearings, igniter, gas gauge troubleshooting, thin support. Probe type/position UNKNOWN; screen shows bean, hot-air and ambient temp. capacity_kg = 16 is the listed max batch (4 kg min).",
+ "_nominal_note": "nominal_batch_kg = default batch when none is given (maker range 4-16 kg) - Claude's working default, not a spec. Set to your usual batch."
+}

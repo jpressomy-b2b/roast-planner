@@ -1,0 +1,28 @@
+{
+ "name": "Stronghold S9X",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 8,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 200,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: No published Stronghold charge; drum preset temps differ. Placeholder only.",
+ "design": "electric",
+ "heat": {
+  "type": "scale",
+  "min": null,
+  "max": null,
+  "step": 1,
+  "law": "linear",
+  "_note": "Three independent electric heat sources: drum heater (conduction), 4 halogen lamps (radiant), hot-air blower (convection). Level ranges for S9X UNKNOWN. Smaller S7 Pro uses 20 discrete levels shared by convection and radiation (Roastronix, REPORTED) - do not assume the same for S9X until checked on the screen."
+ },
+ "air": {
+  "type": "scale",
+  "min": null,
+  "max": null,
+  "step": 1,
+  "_note": "Variable blower speed; units/range UNKNOWN."
+ },
+ "_source": "https://wholesale.eightouncecoffee.ca/pages/stronghold-s9x (REPORTED: 3-8 kg in spec table, '3-9 kg' in text; 34.3 kW; 380 V; X-Lens 7-point sensing; program/manual modes) ; https://roastronix.squarespace.com/s7-roaster (REPORTED: S7 20 levels, hot-blast 2 kW, halogen 1.5 kW)",
+ "_note": "Electric multi-mode: radiant halogen gives fast surface heating and quick response; drum walls are PRESET to a target before charge (no classic gas-drum charge logic). Plan heat as separate conduction / radiant / convection levels. Capacity printed inconsistently (8 vs 9 kg) - 8 used. File named stronghold_s9.json per request; data is for S9X (plain S9 not found)."
+}

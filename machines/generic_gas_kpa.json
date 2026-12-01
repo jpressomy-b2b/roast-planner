@@ -1,0 +1,19 @@
+{
+ "name": "Generic gas drum, manifold gauge in kPa",
+ "fc_c": 200,
+ "capacity_kg": null,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 205,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: Classic gas drum range 199-213 C (Rao TJ-067, Diedrich IR-12 210).",
+ "heat": {
+  "type": "gas_pressure",
+  "unit": "kPa",
+  "p_max": 3.0,
+  "p_min_flame": 0.3,
+  "_note": "power ~ sqrt(pressure) only when the gauge reads AFTER the control valve. p_max = pressure at full flame on THIS machine."
+ },
+ "air": {
+  "type": "percent"
+ }
+}

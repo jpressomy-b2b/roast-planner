@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Jpresso Roast Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:wght@500;600&family=Josefin+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #4E1F73; --purple-2: #6b3496; --purple-soft: #efe7f5;
+    --gold: #DAB07B; --gold-soft: #f6ecdd; --cream: #FAF7F2;
+    --ink: #2a2230; --muted: #6f6677; --line: #e4dccf; --white: #fff;
+    --ok: #2f7d4f; --info: #2d5f9a; --warn: #b8641c; --bad: #a83232;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--cream); color: var(--ink);
+    font-family: "Josefin Sans", system-ui, sans-serif; font-size: 15px; line-height: 1.45; }
+  header { background: var(--purple); color: var(--white); padding: 18px 20px 14px; }
+  header h1 { font-family: "Cinzel", serif; font-weight: 700; letter-spacing: .06em; margin: 0; font-size: 22px; }
+  header h1 span { color: var(--gold); }
+  header p { margin: 4px 0 0; color: #e6dbef; font-size: 13px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 18px 14px 60px;
+    display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { font-family: "Cinzel", serif; font-size: 14px; letter-spacing: .08em; color: var(--purple);
+    margin: 0 0 12px; text-transform: uppercase; }
+  .card h2 small { color: var(--muted); font-family: "Josefin Sans"; letter-spacing: 0; text-transform: none; font-size: 12px; }
+  label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px;
+    font: inherit; background: var(--white); color: var(--ink); }
+  input:focus, select:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .hint { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  button { font: inherit; font-weight: 600; border-radius: 8px; padding: 10px 14px; cursor: pointer; border: 1px solid var(--purple); }
+  .btn-main { background: var(--purple); color: var(--white); width: 100%; margin-top: 16px; font-size: 16px; padding: 12px; }
+  .btn-main:hover { background: var(--purple-2); }
+  .btn-ghost { background: var(--white); color: var(--purple); }
+  .btn-ghost:hover { background: var(--purple-soft); }
+  .btn-small { padding: 6px 10px; font-size: 13px; }
+  .linkbtn { background: none; border: none; color: var(--purple); text-decoration: underline; padding: 0; font-size: 13px; }
+  fieldset { border: 1px dashed var(--gold); border-radius: 10px; padding: 4px 12px 12px; margin: 12px 0 0; background: var(--gold-soft); }
+  legend { font-family: "Cinzel", serif; font-size: 12px; color: var(--purple); padding: 0 6px; }
+  .hidden { display: none !important; }
+  /* grid children may shrink below their content width (stops wide tables/selects pushing the page sideways on phones) */
+  main > section, .row2 > div, .row3 > div, .hero > *, .targets > * { min-width: 0; }
+  select { text-overflow: ellipsis; }
+
+  .empty { color: var(--muted); text-align: center; padding: 60px 20px; font-family: "Cormorant Garamond", serif; font-size: 20px; }
+  .error { background: #fbeaea; border: 1px solid #e7b4b4; color: var(--bad); border-radius: 10px; padding: 12px; }
+
+  .hero { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+  @media (max-width: 600px) { .hero { grid-template-columns: 1fr; } }
+  .charge { background: var(--purple); color: var(--white); border-radius: 12px; padding: 14px 18px; min-width: 170px; }
+  .charge .k { font-family: "Cinzel", serif; font-size: 11px; letter-spacing: .12em; color: var(--gold); }
+  .charge .v { font-family: "Cormorant Garamond", serif; font-size: 40px; font-weight: 600; line-height: 1.05; }
+  .charge .s { font-size: 12px; color: #e6dbef; }
+  .targets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  @media (max-width: 600px) { .targets { grid-template-columns: repeat(3, 1fr); } }
+  .t { background: var(--cream); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .t .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .t .v { font-family: "Cormorant Garamond", serif; font-size: 24px; font-weight: 600; color: var(--purple); }
+  .t .s { font-size: 11px; color: var(--muted); }
+  .meta { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+
+  .chartwrap { margin-top: 14px; overflow-x: auto; }
+  svg text { font-family: "Josefin Sans", sans-serif; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+    border-bottom: 2px solid var(--gold); padding: 6px 6px; }
+  td { border-bottom: 1px solid var(--line); padding: 8px 6px; vertical-align: top; }
+  td.native { font-weight: 600; color: var(--purple); white-space: nowrap; }
+  td.time { font-weight: 600; white-space: nowrap; }
+  tr.key td { background: var(--gold-soft); }
+  .tablewrap { overflow-x: auto; }
+
+  .why li { margin: 0 0 9px; }
+  .badge { display: inline-block; font-size: 10.5px; font-weight: 600; border-radius: 20px; padding: 1px 8px;
+    margin-left: 4px; color: var(--white); vertical-align: 1px; white-space: nowrap; }
+  .b-HOUSE { background: var(--gold); color: var(--ink); }
+  .b-CONSENSUS { background: var(--ok); }
+  .b-EXPERT { background: var(--info); }
+  .b-DERIVED { background: var(--warn); }
+  .b-ESTIMATE { background: var(--warn); }
+  .b-DISPUTED { background: var(--bad); }
+  .b-RESEARCH { background: var(--muted); }
+  .topic { font-family: "Cinzel", serif; font-size: 11px; color: var(--purple); letter-spacing: .06em; }
+  .warns li { color: var(--warn); margin-bottom: 6px; }
+  .note { background: var(--purple-soft); border-radius: 10px; padding: 10px 12px; font-size: 13px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .reminder { font-family: "Cormorant Garamond", serif; font-size: 17px; color: var(--purple); }
+  .stack > * + * { margin-top: 16px; }
+
+  @media print {
+    header p, #formcol, .actions, .noprint { display: none !important; }
+    main { display: block; padding: 0; }
+    .card { border: none; padding: 6px 0; }
+    body { background: var(--white); }
+    header { background: none; color: var(--purple); padding: 0 0 8px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>JPRESSO <span>ROAST PLANNER</span></h1>
+  <p>Green bean in &rarr; starting roast profile out. A guideline to start from; your cupping decides the final profile.</p>
+</header>
+
+<main>
+  <!-- ======================= INPUT ======================= -->
+  <section id="formcol" class="stack">
+    <form id="beanform" class="card" autocomplete="off">
+      <h2>Green bean</h2>
+      <div class="row2">
+        <div><label for="name">Lot name</label><input id="name" placeholder="e.g. Kenya Nyeri AA"></div>
+        <div><label for="origin">Origin</label><input id="origin" placeholder="Kenya"></div>
+      </div>
+      <div class="row2">
+        <div>
+          <label for="process">Process</label>
+          <select id="process">
+            <option value="washed">Washed</option>
+            <option value="natural">Natural</option>
+            <option value="honey">Honey</option>
+            <option value="anaerobic">Anaerobic / fermented</option>
+            <option value="wet_hulled">Wet-hulled</option>
+            <option value="decaf">Decaf</option>
+            <option value="robusta">Robusta</option>
+            <option value="liberica">Liberica</option>
+            <option value="excelsa">Excelsa</option>
+          </select>
+        </div>
+        <div><label for="altitude">Altitude (m)</label><input id="altitude" type="number" inputmode="numeric" placeholder="1800"></div>
+      </div>
+      <div class="row2">
+        <div><label for="density">Density (g/L)</label><input id="density" type="number" inputmode="decimal" placeholder="710"></div>
+        <div>
+          <label for="density_method">Measured with</label>
+          <select id="density_method">
+            <option value="sinar">Sinar / moisture meter</option>
+            <option value="cylinder">Cylinder (free-settled)</option>
+          </select>
+        </div>
+      </div>
+      <div class="hint">The same bean reads ~20 g/L higher on a Sinar than in a cylinder. Always use the same method.</div>
+      <div style="margin-top:6px"><button type="button" class="linkbtn" id="blendbtn">+ This is a blend roasted together</button></div>
+      <div id="blendbox" class="hidden">
+        <div id="blendrows"></div>
+        <button type="button" class="linkbtn" id="blendadd">+ add origin</button>
+        <div class="hint">One row per origin: density (same method as above) and % of the batch. The plan uses the weighted-average density and warns when the soft and dense parts are far apart.</div>
+      </div>
+      <div class="row2">
+        <div><label for="moisture">Moisture (%)</label><input id="moisture" type="number" step="0.1" inputmode="decimal" placeholder="10.8"></div>
+        <div><label for="water_activity">Water activity <span class="hint">(optional)</span></label><input id="water_activity" type="number" step="0.01" inputmode="decimal" placeholder="0.55"></div>
+      </div>
+
+      <h2 style="margin-top:18px">Roast</h2>
+      <div class="row2">
+        <div>
+          <label for="level">Roast level</label>
+          <select id="level">
+            <option value="medium_light">Medium-light</option>
+            <option value="medium" selected>Medium</option>
+            <option value="medium_dark">Medium-dark</option>
+          </select>
+        </div>
+        <div>
+          <label for="use">For</label>
+          <select id="use">
+            <option value="filter">Filter</option>
+            <option value="omni">Omni</option>
+            <option value="espresso">Espresso</option>
+          </select>
+        </div>
+      </div>
+
+      <h2 style="margin-top:18px">Machine</h2>
+      <label for="machine">Roaster</label>
+      <select id="machine"></select>
+      <div id="machinehint" class="hint"></div>
+      <div style="margin-top:6px"><button type="button" class="linkbtn" id="newmachine">+ Describe my own roaster</button>
+        <button type="button" class="linkbtn hidden" id="delmachine" style="margin-left:12px">Delete this roaster</button></div>
+
+      <div class="row2">
+        <div><label for="batch_kg">Batch (kg)</label><input id="batch_kg" type="number" step="0.05" inputmode="decimal" placeholder="machine default"></div>
+        <div><label for="base_charge_c">Your usual charge (&deg;C)</label><input id="base_charge_c" type="number" inputmode="numeric" placeholder="optional"></div>
+      </div>
+      <div class="hint">"Usual charge" = what you charge an average washed bean at your normal batch. The plan adjusts from there.</div>
+
+      <button class="btn-main" type="submit">Plan my roast</button>
+    </form>
+
+    <!-- ===== machine builder ===== -->
+    <form id="builder" class="card hidden" autocomplete="off">
+      <h2>My roaster <small>saved on this device</small></h2>
+      <label for="m_name">Name</label><input id="m_name" placeholder="e.g. Has Garanti HGS 5 (shop)">
+      <div class="row3">
+        <div><label for="m_cap">Drum max (kg)</label><input id="m_cap" type="number" step="0.1"></div>
+        <div><label for="m_batch">Usual batch (kg)</label><input id="m_batch" type="number" step="0.05"></div>
+        <div><label for="m_fc">BT at 1st crack (&deg;C)</label><input id="m_fc" type="number" placeholder="200"></div>
+      </div>
+      <label for="m_charge">Usual charge for an average washed bean (&deg;C)</label><input id="m_charge" type="number">
+      <label for="m_design">Roaster type</label>
+      <select id="m_design">
+        <option value="">Gas drum (normal)</option>
+        <option value="drum_conduction">Heavy drum (cast iron / double wall, slow to respond)</option>
+        <option value="drum_hybrid">Hybrid drum (lots of hot air, e.g. Giesen)</option>
+        <option value="convection_recirc">Convection / recirculating (e.g. Loring)</option>
+        <option value="electric">Electric drum (e.g. Bullet)</option>
+        <option value="fluid_bed">Fluid bed / hot air (e.g. IKAWA)</option>
+      </select>
+
+      <fieldset>
+        <legend>Heat control</legend>
+        <label for="h_type">What does the heat control show?</label>
+        <select id="h_type">
+          <option value="gas_pressure">Gas gauge (kPa / mbar / inWC)</option>
+          <option value="scale">A dial or scale (e.g. 0&ndash;10)</option>
+          <option value="percent">Percent (0&ndash;100 %)</option>
+        </select>
+        <div id="h_gas">
+          <div class="row3">
+            <div><label for="h_unit">Unit</label>
+              <select id="h_unit"><option>kPa</option><option>mbar</option><option>inWC</option><option>psi</option></select></div>
+            <div><label for="h_pmax">Full flame</label><input id="h_pmax" type="number" step="0.01"></div>
+            <div><label for="h_pmin">Lowest flame</label><input id="h_pmin" type="number" step="0.01"></div>
+          </div>
+          <div class="hint">Read the gauge with the knob fully open, then at the lowest steady flame. Heat rises with the square root of pressure, so half heat = about 25 % of full-flame pressure. The planner does this maths.</div>
+        </div>
+        <div id="h_scale" class="hidden">
+          <div class="row3">
+            <div><label for="h_min">Min</label><input id="h_min" type="number" value="0"></div>
+            <div><label for="h_max">Max</label><input id="h_max" type="number" value="10"></div>
+            <div><label for="h_step">Step</label><input id="h_step" type="number" value="0.5" step="0.1"></div>
+          </div>
+          <label for="h_law">The dial controls</label>
+          <select id="h_law">
+            <option value="pressure">Gas pressure (gas roaster)</option>
+            <option value="linear">Power directly (electric / burner %)</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Fan / airflow</legend>
+        <label for="a_type">What does the fan control show?</label>
+        <select id="a_type">
+          <option value="scale">A dial or scale (e.g. 0&ndash;10)</option>
+          <option value="hz">Inverter (Hz)</option>
+          <option value="percent">Percent (0&ndash;100 %)</option>
+        </select>
+        <div id="a_range" class="row3">
+          <div><label for="a_min">Lowest used</label><input id="a_min" type="number" value="0"></div>
+          <div><label for="a_max">Highest</label><input id="a_max" type="number" value="10"></div>
+          <div><label for="a_step">Step</label><input id="a_step" type="number" value="1" step="0.1"></div>
+        </div>
+      </fieldset>
+
+      <div class="actions" style="margin-top:14px">
+        <button type="submit" class="btn-main" style="margin-top:0;flex:1">Save roaster</button>
+        <button type="button" class="btn-ghost" id="cancelbuilder">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ======================= OUTPUT ======================= -->
+  <section id="out" class="stack">
+    <div class="card empty" id="emptystate">Enter the green bean on the left and press <b>Plan my roast</b>.</div>
+  </section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- small DOM helpers (all user text goes in via textContent) ----------
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function sv(tag, attrs, text) {
+    var n = document.createElementNS(SVGNS, tag);
+    Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function secs(t) {                       // "~1:15" -> 75
+    var m = String(t || "").replace("~", "").split(":");
+    return m.length === 2 ? (+m[0]) * 60 + (+m[1]) : null;
+  }
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  // ---------- machines ----------
+  var library = [];
+  var custom = store.get("rp_custom_machines", []);   // [{id, name, machine}]
+
+  function fillMachines(selectId) {
+    var sel = $("machine");
+    sel.innerHTML = "";
+    if (custom.length) {
+      var g0 = el("optgroup", { label: "My roasters" });
+      custom.forEach(function (c) { g0.appendChild(el("option", { value: "custom:" + c.id, text: c.name })); });
+      sel.appendChild(g0);
+    }
+    var g1 = el("optgroup", { label: "Machine library (uncalibrated starting points)" });
+    library.forEach(function (m) {
+      g1.appendChild(el("option", { value: m.id, text: m.name + (m.uncalibrated ? "" : "") }));
+    });
+    sel.appendChild(g1);
+    var want = selectId || store.get("rp_last_machine", "jpresso_house");
+    if ([].some.call(sel.options, function (o) { return o.value === want; })) sel.value = want;
+    machineHint();
+  }
+
+  function machineHint() {
+    var v = $("machine").value, h = "";
+    $("delmachine").classList.toggle("hidden", v.indexOf("custom:") !== 0);
+    if (v.indexOf("custom:") === 0) {
+      var c = custom.filter(function (x) { return "custom:" + x.id === v; })[0];
+      if (c) h = "Your roaster" + (c.machine.capacity_kg ? " · drum " + c.machine.capacity_kg + " kg" : "") +
+                 (c.machine.nominal_batch_kg ? " · usual batch " + c.machine.nominal_batch_kg + " kg" : "");
+    } else {
+      var m = library.filter(function (x) { return x.id === v; })[0];
+      if (m) h = (m.uncalibrated ? "Uncalibrated library file: settings show as a fraction of range until you describe your own unit. " : "") +
+                 (m.capacity_kg ? "Drum " + m.capacity_kg + " kg" : "") +
+                 (m.nominal_batch_kg ? " · default batch " + m.nominal_batch_kg + " kg" : "");
+    }
+    $("machinehint").textContent = h;
+  }
+
+  // ---------- machine builder ----------
+  function showBuilder(on) {
+    $("builder").classList.toggle("hidden", !on);
+    if (on) $("builder").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function builderToggles() {
+    var ht = $("h_type").value;
+    $("h_gas").classList.toggle("hidden", ht !== "gas_pressure");
+    $("h_scale").classList.toggle("hidden", ht !== "scale");
+    $("a_range").classList.toggle("hidden", $("a_type").value === "percent");
+  }
+  $("newmachine").onclick = function () { showBuilder(true); };
+  $("cancelbuilder").onclick = function () { showBuilder(false); };
+  $("h_type").onchange = builderToggles;
+  $("a_type").onchange = function () {
+    if ($("a_type").value === "hz") { $("a_min").value = 20; $("a_max").value = 50; $("a_step").value = 1; }
+    if ($("a_type").value === "scale") { $("a_min").value = 0; $("a_max").value = 10; $("a_step").value = 1; }
+    builderToggles();
+  };
+  $("delmachine").onclick = function () {
+    var v = $("machine").value;
+    if (!confirm("Delete this roaster from this device?")) return;
+    custom = custom.filter(function (x) { return "custom:" + x.id !== v; });
+    store.set("rp_custom_machines", custom);
+    fillMachines("jpresso_house");
+  };
+  $("builder").onsubmit = function (e) {
+    e.preventDefault();
+    var ht = $("h_type").value, at = $("a_type").value;
+    var heat = { type: ht };
+    if (ht === "gas_pressure") {
+      if (!$("h_pmax").value) { alert("Enter the gauge reading at full flame."); return; }
+      heat.unit = $("h_unit").value; heat.p_max = $("h_pmax").value; heat.p_min_flame = $("h_pmin").value;
+    } else if (ht === "scale") {
+      heat.min = $("h_min").value; heat.max = $("h_max").value; heat.step = $("h_step").value; heat.law = $("h_law").value;
+    }
+    var air = { type: at };
+    if (at !== "percent") { air.min = $("a_min").value; air.max = $("a_max").value; air.step = $("a_step").value; }
+    var m = {
+      name: $("m_name").value || "My roaster",
+      capacity_kg: $("m_cap").value, nominal_batch_kg: $("m_batch").value,
+      fc_c: $("m_fc").value, base_charge_c: $("m_charge").value,
+      design: $("m_design").value, heat: heat, air: air
+    };
+    var id = String(Date.now());
+    custom.push({ id: id, name: m.name, machine: m });
+    store.set("rp_custom_machines", custom);
+    fillMachines("custom:" + id);
+    showBuilder(false);
+  };
+
+  // ---------- remember the form ----------
+  var FIELDS = ["name", "origin", "process", "altitude", "density", "density_method", "moisture",
+                "water_activity", "level", "use", "batch_kg", "base_charge_c"];
+  function loadForm() {
+    var s = store.get("rp_last_form", {});
+    FIELDS.forEach(function (f) { if (s[f] != null && s[f] !== "") $(f).value = s[f]; });
+    if (s.components && s.components.length) showBlend(true, s.components);
+  }
+  function readForm() {
+    var o = {};
+    FIELDS.forEach(function (f) { o[f] = $(f).value; });
+    if (!$("blendbox").classList.contains("hidden")) {
+      // Blend roasted together: each row = origin, density, % of batch
+      o.components = [];
+      Array.prototype.forEach.call($("blendrows").children, function (r) {
+        var i = r.querySelectorAll("input");
+        if (i[1].value && i[2].value) o.components.push({ name: i[0].value, density: i[1].value, pct: i[2].value });
+      });
+    }
+    return o;
+  }
+
+  // ---------- blend rows ----------
+  function blendRow(c) {
+    c = c || {};
+    var row = el("div", { class: "row3", style: "margin-top:6px" }, [
+      el("input", { type: "text", placeholder: "Origin", value: c.name || "" }),
+      el("input", { type: "number", inputmode: "decimal", placeholder: "g/L", value: c.density || "" }),
+      el("input", { type: "number", inputmode: "decimal", placeholder: "% of batch", value: c.pct || "" })]);
+    $("blendrows").appendChild(row);
+  }
+  function showBlend(on, comps) {
+    $("blendbox").classList.toggle("hidden", !on);
+    $("blendbtn").textContent = on ? "– Single origin (not a blend)" : "+ This is a blend roasted together";
+    $("density").disabled = on;
+    if (on && !$("blendrows").children.length) {
+      (comps && comps.length ? comps : [{}, {}, {}]).forEach(blendRow);
+    }
+  }
+  $("blendbtn").onclick = function () { showBlend($("blendbox").classList.contains("hidden")); };
+  $("blendadd").onclick = function () { if ($("blendrows").children.length < 6) blendRow(); };
+
+  // ---------- plan ----------
+  $("machine").onchange = function () { store.set("rp_last_machine", $("machine").value); machineHint(); };
+  $("beanform").onsubmit = function (e) {
+    e.preventDefault();
+    var bean = readForm();
+    store.set("rp_last_form", bean);
+    var v = $("machine").value, body = { bean: bean };
+    if (v.indexOf("custom:") === 0) {
+      var c = custom.filter(function (x) { return "custom:" + x.id === v; })[0];
+      body.machine = c ? c.machine : null;
+    } else body.machine_id = v;
+
+    fetch("api/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.error || "Error");
+        render(res.j, bean);
+      })
+      .catch(function (err) {
+        var out = $("out"); out.innerHTML = "";
+        out.appendChild(el("div", { class: "card error", text: "Could not plan: " + err.message }));
+      });
+  };
+
+  // ---------- render ----------
+  function badge(label) {
+    var key = (String(label).match(/HOUSE|CONSENSUS|EXPERT|DERIVED|DISPUTED|ESTIMATE|RESEARCH/) || ["RESEARCH"])[0];
+    return el("span", { class: "badge b-" + key, text: label });
+  }
+
+  function render(p, bean) {
+    var out = $("out"); out.innerHTML = "";
+    var t = p.targets;
+    var procLabel = $("process").options[$("process").selectedIndex].text;
+    var levelLabel = $("level").options[$("level").selectedIndex].text;
+
+    // --- summary card
+    var title = (bean.name || bean.origin || "Roast plan");
+    var sub = [bean.origin, procLabel, p.blend ? "blend " + p.blend.parts + " origins, avg " + p.blend.mean + " g/L (spread " + p.blend.spread + ")"
+               : (bean.density ? bean.density + " g/L (" + bean.density_method + ")" : null),
+               bean.moisture ? bean.moisture + " % moisture" : null, levelLabel, $("use").value].filter(Boolean).join(" · ");
+    var chargeMain = p.charge_c != null ? Math.round(p.charge_c) + " °C" : "—";
+    // An estimate comes from research for this machine type; your own usual charge replaces it.
+    var chargeSub = p.charge_c == null ? p.charge
+      : (p.charge.indexOf("estimate") >= 0 ? "Starting ESTIMATE for this machine · enter your usual charge to make it yours"
+      : p.charge);
+
+    var targets = el("div", { class: "targets" }, [
+      tile("Yellow", t.yellowing, "~150–160 °C"),
+      tile("1st crack", t.first_crack, "~" + Math.round(t.first_crack_c) + " °C"),
+      tile("Drop", t.total, Math.round(t.drop_c) + " °C (FC +" + Math.round(t.drop_above_fc_c) + ")"),
+      tile("DTR", Math.round(t.dtr_pct) + " %", "dev " + t.development),
+      tile("Density", p.density_band || "–", bean.density_method || "")
+    ]);
+    var head = el("div", { class: "card" }, [
+      el("h2", { text: title }),
+      el("div", { class: "meta", text: sub, style: "margin:-6px 0 12px" }),
+      el("div", { class: "hero" }, [
+        el("div", { class: "charge" }, [el("div", { class: "k", text: "CHARGE" }), el("div", { class: "v", text: chargeMain }),
+                                        el("div", { class: "s", text: chargeSub })]),
+        targets
+      ]),
+      el("div", { class: "meta" }, ["Machine: ", el("b", { text: p.machine }),
+        p.batch_fill_pct ? " · batch fill " + p.batch_fill_pct + " %" : "", " · DTR source: ", badge(t.dtr_source)]),
+      el("div", { class: "chartwrap" }, [chart(p)])
+    ]);
+    out.appendChild(head);
+
+    // --- steps
+    var tbody = el("tbody");
+    p.steps.forEach(function (s) {
+      var key = /CHARGE|YELLOW|LAST|FIRST CRACK|DROP/.test(s.event);
+      tbody.appendChild(el("tr", { class: key ? "key" : "" }, [
+        el("td", { class: "time", text: s.time }), el("td", { text: s.event }),
+        el("td", { class: "native", text: s.heat }), el("td", { class: "native", text: s.air }),
+        el("td", { text: s.energy_pct + " / " + s.air_pct }), el("td", { text: s.note })
+      ]));
+    });
+    out.appendChild(el("div", { class: "card" }, [
+      el("h2", {}, ["Heat & airflow ", el("small", { text: "in your machine's units · % = heat power / fan range" })]),
+      el("div", { class: "tablewrap" }, [el("table", {}, [
+        el("thead", {}, [el("tr", {}, ["Time", "Event", "Heat", "Fan", "Heat % / Fan %", "Note"].map(function (h) { return el("th", { text: h }); }))]),
+        tbody])])
+    ]));
+
+    // --- notes + warnings
+    if (p.machine_note || (p.warnings && p.warnings.length)) {
+      var box = el("div", { class: "card" }, [el("h2", { text: "Check before you roast" })]);
+      if (p.warnings && p.warnings.length) {
+        var ul = el("ul", { class: "warns" });
+        p.warnings.forEach(function (w) { ul.appendChild(el("li", { text: w })); });
+        box.appendChild(ul);
+      }
+      if (p.machine_note) box.appendChild(el("div", { class: "note" }, [el("b", { text: "Machine notes: " }), p.machine_note]));
+      out.appendChild(box);
+    }
+
+    // --- why
+    var wl = el("ul", { class: "why" });
+    p.why.forEach(function (w) {
+      wl.appendChild(el("li", {}, [el("span", { class: "topic", text: w.topic + " " }), w.text, " ", badge(w.label)]));
+    });
+    out.appendChild(el("div", { class: "card" }, [el("h2", { text: "Why this plan" }), wl,
+      el("div", { class: "hint", text: "HOUSE = Jpresso's own numbers · CONSENSUS = 3+ sources agree · EXPERT = one named expert or lab · DERIVED = our own maths, tune on your machine · DISPUTED = experts disagree · ESTIMATE = research starting point, replace with your own number" })]));
+
+    // --- actions
+    out.appendChild(el("div", { class: "card" }, [
+      el("p", { class: "reminder", text: p.reminder }),
+      el("div", { class: "actions noprint" }, [
+        btn("Print / save PDF", function () { window.print(); }),
+        btn("Share on WhatsApp", function () { window.open("https://wa.me/?text=" + encodeURIComponent(shareText(p, title)), "_blank"); }),
+        btn("Copy as text", function (b) {
+          var txt = shareText(p, title);
+          (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(
+            function () { b.textContent = "Copied ✓"; }, function () { prompt("Copy:", txt); });
+        })
+      ])
+    ]));
+    if (window.innerWidth < 900) head.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function tile(k, v, s) {
+    return el("div", { class: "t" }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), el("div", { class: "s", text: s })]);
+  }
+  function btn(label, fn) {
+    var b = el("button", { type: "button", class: "btn-ghost btn-small", text: label });
+    b.onclick = function () { fn(b); };
+    return b;
+  }
+
+  function shareText(p, title) {
+    var t = p.targets, lines = [];
+    lines.push("ROAST PLAN - " + title);
+    lines.push("Machine: " + p.machine);
+    lines.push("Charge: " + p.charge);
+    lines.push("Yellow " + t.yellowing + " | FC " + t.first_crack + " ~" + Math.round(t.first_crack_c) + "C | Drop " +
+               t.total + " at " + Math.round(t.drop_c) + "C | DTR " + Math.round(t.dtr_pct) + "%");
+    lines.push("");
+    p.steps.forEach(function (s) { lines.push(s.time + "  " + s.event + "  heat " + s.heat + "  fan " + s.air); });
+    lines.push("");
+    lines.push("Starting guideline only - log the roast, cup it, change one thing at a time.");
+    return lines.join("\n");
+  }
+
+  // ---------- chart: target points + phase bands + heat/fan steps ----------
+  function chart(p) {
+    var t = p.targets;
+    var drop = secs(t.total), yel = secs(t.yellowing), fc = secs(t.first_crack);
+    var W = 760, H = 330, L = 46, R = 16, T = 16, B = 118;    // B leaves room for the heat/fan strips
+    var tMax = Math.ceil((drop + 30) / 60) * 60;
+    var yLo = 80, yHi = Math.max(240, Math.ceil(((p.charge_c || 0) + 10) / 20) * 20);
+    var x = function (s) { return L + (W - L - R) * s / tMax; };
+    var y = function (c) { return T + (H - T - B) * (1 - (c - yLo) / (yHi - yLo)); };
+    var svg = sv("svg", { viewBox: "0 0 " + W + " " + H, width: "100%", role: "img",
+                          "aria-label": "Target roast curve with phase bands and heat and fan steps" });
+    var plotB = H - B;
+
+    // phase bands
+    [[0, yel, "#f6ecdd", "DRYING"], [yel, fc, "#f3e3c6", "MAILLARD"], [fc, drop, "#efe7f5", "DEVELOPMENT"]].forEach(function (b) {
+      svg.appendChild(sv("rect", { x: x(b[0]), y: T, width: x(b[1]) - x(b[0]), height: plotB - T, fill: b[2] }));
+      svg.appendChild(sv("text", { x: (x(b[0]) + x(b[1])) / 2, y: T + 12, "text-anchor": "middle", "font-size": 10,
+                                   fill: "#6f6677", "letter-spacing": "1" }, b[3]));
+    });
+    // grid + axes
+    for (var c = yLo; c <= yHi; c += 20) {
+      svg.appendChild(sv("line", { x1: L, x2: W - R, y1: y(c), y2: y(c), stroke: "#e4dccf", "stroke-width": 1 }));
+      svg.appendChild(sv("text", { x: L - 6, y: y(c) + 4, "text-anchor": "end", "font-size": 10, fill: "#6f6677" }, c + "°"));
+    }
+    for (var s = 0; s <= tMax; s += 60) {
+      svg.appendChild(sv("text", { x: x(s), y: plotB + 14, "text-anchor": "middle", "font-size": 10, fill: "#6f6677" }, (s / 60) + ":00"));
+    }
+
+    // target points: yellowing ~155 (CONSENSUS 150-160), FC, drop. Charge shown as a marker only -
+    // the real curve dips to the turning point first, and TP temperature depends on the probe.
+    var pts = [[yel, 155], [fc, t.first_crack_c], [drop, t.drop_c]];
+    var d = "M" + pts.map(function (q) { return x(q[0]).toFixed(1) + "," + y(q[1]).toFixed(1); }).join(" L");
+    svg.appendChild(sv("path", { d: d, fill: "none", stroke: "#4E1F73", "stroke-width": 3, "stroke-linecap": "round" }));
+    if (p.charge_c != null) {
+      svg.appendChild(sv("path", { d: "M" + x(0) + "," + y(p.charge_c) + " Q" + x(70) + "," + y(yLo + 12) + " " + x(yel) + "," + y(155),
+                                   fill: "none", stroke: "#4E1F73", "stroke-width": 1.5, "stroke-dasharray": "4 4" }));
+      dot(svg, x(0), y(p.charge_c), "Charge " + Math.round(p.charge_c) + "°", "start");
+    }
+    dot(svg, x(yel), y(155), "Yellow ~155°", "end");
+    dot(svg, x(fc), y(t.first_crack_c), "FC " + Math.round(t.first_crack_c) + "°", "end");
+    dot(svg, x(drop), y(t.drop_c), "Drop " + Math.round(t.drop_c) + "°", "end", true);
+
+    // heat / fan step strips
+    var strips = [["HEAT %", "energy_pct", "#DAB07B", plotB + 26], ["FAN %", "air_pct", "#4E1F73", plotB + 70]];
+    strips.forEach(function (st) {
+      var top = st[3], hgt = 36;
+      svg.appendChild(sv("text", { x: L - 6, y: top + hgt / 2 + 4, "text-anchor": "end", "font-size": 9.5, fill: "#6f6677" }, st[0]));
+      svg.appendChild(sv("rect", { x: L, y: top, width: W - L - R, height: hgt, fill: "#faf7f2", stroke: "#e4dccf" }));
+      var rows = p.steps.filter(function (r) { return !/DROP/.test(r.event); });
+      rows.forEach(function (r, i) {
+        var s0 = secs(r.time), s1 = i + 1 < rows.length ? secs(rows[i + 1].time) : drop;
+        var v = r[st[1]], bh = hgt * v / 100;
+        svg.appendChild(sv("rect", { x: x(s0), y: top + hgt - bh, width: Math.max(0, x(s1) - x(s0)), height: bh, fill: st[2], opacity: 0.85 }));
+        if (x(s1) - x(s0) > 26) svg.appendChild(sv("text", { x: x(s0) + 3, y: top + 11, "font-size": 9.5,
+          fill: st[2] === "#4E1F73" ? "#2a2230" : "#2a2230" }, v + ""));
+      });
+    });
+    return svg;
+  }
+  function dot(svg, cx, cy, label, anchor, below) {
+    svg.appendChild(sv("circle", { cx: cx, cy: cy, r: 5, fill: "#DAB07B", stroke: "#4E1F73", "stroke-width": 2 }));
+    svg.appendChild(sv("text", { x: cx + (anchor === "end" ? -8 : 8), y: below ? cy + 18 : cy - 9, "text-anchor": anchor, "font-size": 11,
+                                 "font-weight": 600, fill: "#4E1F73" }, label));
+  }
+
+  // ---------- start ----------
+  builderToggles();
+  loadForm();
+  // URL pre-fill, e.g. ?origin=Kenya&process=washed&density=735&machine=has_garanti_5kg_gas&go=1
+  // (used later by the Bloom green-bean "Get roast profile" button)
+  function applyUrl() {
+    var q = new URLSearchParams(location.search);
+    FIELDS.forEach(function (f) { if (q.get(f)) $(f).value = q.get(f); });
+    if (q.get("machine") && [].some.call($("machine").options, function (o) { return o.value === q.get("machine"); }))
+      $("machine").value = q.get("machine");
+    machineHint();
+    if (q.get("go") === "1") $("beanform").requestSubmit();
+  }
+  fetch("api/machines").then(function (r) { return r.json(); }).then(function (m) { library = m; fillMachines(); applyUrl(); })
+    .catch(function () { $("machinehint").textContent = "Could not load the machine list."; });
+})();
+</script>
+</body>
+</html>

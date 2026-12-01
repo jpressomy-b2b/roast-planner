@@ -1,0 +1,27 @@
+{
+ "name": "Bideli BD-01 1 kg gas drum (BD-01WT/NT)",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 1.3,
+ "nominal_batch_kg": 0.8,
+ "base_charge_c": null,
+ "start_charge_c": 200,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: No published Bideli gas charge. Thin-wall direct-fire drum -> low end of 199-213 C (scorch risk).",
+ "heat": {
+  "type": "gas_pressure",
+  "unit": "kPa",
+  "p_max": null,
+  "p_min_flame": null,
+  "_note": "Manual flame / gas-pressure knob (2 kg manual: 'gas pressure adjustment knob', household low-pressure LPG, ~0.2-0.3 kg/h). A Zhihu review says the gas 1 kg has a pressure-difference gauge (压差表), but Bideli also sells an optional VACUUM (drum draft) gauge - not confirmed which one this unit has. Gauge unit, position, max and min-flame pressure UNKNOWN. If the owner's gauge reads mbar divide by 10; inH2O divide by 4.015; psi divide by 0.145. If there is no gas gauge, switch heat to a 0-10 knob scale marked by the owner."
+ },
+ "air": {
+  "type": "scale",
+  "min": null,
+  "max": null,
+  "step": null,
+  "_note": "'Manual hot air adjustment' only - scale/positions UNKNOWN. Cooling + smoke extraction are independent (separate cooling fan) per Bideli page."
+ },
+ "_source": "Batch 200-1300 g, double-wall SS drum, LPG/NG/electric, half hot-air half direct fire, 10-15 min, Wi-Fi Artisan option: https://www.bidelicoffeeroaster.com/bideli-1kg-electric-gas-coffee-roaster/coffee-bean-roasting-machine-for-coffee-shop . Gas gauge mention: https://zhuanlan.zhihu.com/p/389391035 (snippet). Gas knob/LPG use: https://manuals.plus/m/6611aee24d61b9841e170e9580c447841653602f60df1141e1aa4e83de91691d (2 kg manual, snippet). Burner kW: not published (page's 0.31 kW is electrical load). Full notes: ../04_machines_bideli_hasgaranti_dongyi.md",
+ "_note": "No published gas-1kg charge temp, FC temp or curve found. Electric 1 kg reviewer scorched a 400 g batch charging at 204 C (400 F) - weak evidence, different heat source (https://buenavita.com/first-impressions-bideli-1-kg-electric/). Thermocouple type/position UNKNOWN; Fuji controllers show BT + air temp. fc_c 200 is the tool default placeholder - measure BT at audible FC.",
+ "_nominal_note": "nominal_batch_kg = default batch when none is given (maker range 200-1300 g) - Claude's working default, not a spec. Set to your usual batch."
+}

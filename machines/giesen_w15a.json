@@ -1,0 +1,25 @@
+{
+ "name": "Giesen W15A",
+ "uncalibrated": true,
+ "fc_c": 200,
+ "capacity_kg": 15,
+ "nominal_batch_kg": null,
+ "base_charge_c": null,
+ "start_charge_c": 205,
+ "_start_charge_note": "ESTIMATE, not measured on this machine: No published Giesen charge. Classic gas drum range 199-213 C.",
+ "design": "drum_hybrid",
+ "heat": {
+  "type": "percent",
+  "_note": "VERIFIED: burner Auto / Off / 1-100 %. The % is an UPPER LIMIT - in Auto the machine regulates toward the set (exhaust/air) temperature, range 100-250 C, default 200 C. Adapter must output burner % cap AND set temperature, or the roaster must switch Auto off. Gas inlet G20 20 mbar = 2.0 kPa (supply only)."
+ },
+ "air": {
+  "type": "scale",
+  "min": 80,
+  "max": 150,
+  "step": 1,
+  "_note": "Unit is drum UNDERPRESSURE in Pa (not %), default 110 Pa. Higher Pa = more airflow = faster roast (Boot, secondhand).",
+  "suffix": " Pa"
+ },
+ "_source": "https://argo.webstaurantstore.com/documents/specsheets/w15_series_technical_datasheet_-_en.pdf (VERIFIED: 7.5-15 kg as printed, 50-72 RPM default 65, 80-150 Pa default 110, set-temp 212-482 F) ; https://www.webstaurantstore.com/documents/pdf/w6a_installation_and_operation_manual_v1.0_-_en.pdf (VERIFIED burner % logic) ; https://help.cropster.com/en/knowledge/the-set-temperature-on-giesen-roasting-machines (VERIFIED) ; https://scottjames.github.io/coffee-roasting/notes/giesen-webinar.html (EXPERT, secondhand)",
+ "_note": "Hybrid drum (conduction + strong convection). Boot on Giesen: reduce heat well before FC, not during; best light roast split 43/42/16 over 10:35 with FCs ~191 C BT at 9:45; 50 % batches run faster; more air and higher RPM = faster; tipping -> lower RPM. Below ~1/3 capacity the burner may snuff (Williamson, see 02). No published charge temperature."
+}
