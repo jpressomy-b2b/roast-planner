@@ -332,6 +332,7 @@ def _public_result(result, pro):
     """Trim what a visitor sees: free = % only and no machine notes."""
     result["pro"] = pro
     result["machine_design"] = None
+    result["machine"] = (result.get("machine") or "").replace(" - Jpresso house roaster", "")
     result.pop("bean", None)
     result["warnings"] = [w for w in result.get("warnings") or [] if "UNCALIBRATED" not in w]
     if not pro:
