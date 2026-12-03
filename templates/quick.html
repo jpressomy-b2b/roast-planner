@@ -407,7 +407,7 @@
     var f = parseFloat(m[1]);
     if (sheetKpa()) {
       // kPa sheet: the plan's strongest step = the sheet's top pressure; pressure ~ power squared (FITTED).
-      var kp = topKnob() * Math.pow(Math.sqrt(f) / gasMaxE, 2);
+      var kp = (sheet.heat_cap || topKnob()) * Math.pow(Math.sqrt(f) / gasMaxE, 2);
       return (Math.max(sheet.heat_min || 0.1, Math.round(kp / 0.05) * 0.05)).toFixed(2) + " kPa";
     }
     if (houseKnobMode()) {
@@ -426,6 +426,10 @@
 
   $("go").onclick = function () {
     var out = $("out"); out.innerHTML = "";
+    if (isBideli() && num("batch") > 0.9) {
+      out.appendChild(el("div", { class: "bad", text: "Bideli: 0.9 kg is the most you roast on it. Set the batch to 0.9 kg or less." }));
+      return;
+    }
     out.appendChild(el("div", { class: "card", text: "Working…" }));
     var blend = readBlend();
     var bean = baseBean();
@@ -594,6 +598,8 @@
     var adj = sheet.steps.map(function (st, i) {
       var h = i === 0 ? st.heat : knobAt(st.bt_c + shiftC);
       if (fcDrop && fi >= 0 && i >= fi) h = Math.max(hMin, Math.round((h - fcDrop) * 100) / 100);
+      // never push a row above the roaster's usual ceiling unless the sheet itself has it there
+      if (sheet.heat_cap && i > 0) h = Math.min(h, Math.max(st.heat, sheet.heat_cap));
       var a = st.air + (airAdd && yi >= 0 && i >= yi ? airAdd : 0);
       a = Math.max(1, Math.min(10, a));
       return { heat: h, air: a, hc: h !== st.heat, ac: a !== st.air };
@@ -825,7 +831,8 @@
     $("s_charge").value = usualCharge() || "";
     // batch: only replace the default of the other roaster, never a number Jason typed
     var bt = num("batch");
-    if (bt == null || (prev !== id && (bt === 4 || bt === 0.6))) $("batch").value = id === "bideli_1kg_gas" ? 0.6 : 4;
+    // the other roaster's default batch is always swapped (also on page load: the field starts at the HSR's 4 kg)
+    if (bt == null || (id === "bideli_1kg_gas" && bt === 4) || (id !== "bideli_1kg_gas" && bt === 0.6)) $("batch").value = id === "bideli_1kg_gas" ? 0.6 : 4;
     fetch("api/house_sheet?machine=" + encodeURIComponent(id))
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) { sheet = j && j.steps ? j : null; drawSheet(); drawKnobInputs(); })
