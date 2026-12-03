@@ -544,7 +544,7 @@
         : "Charge: " + Math.round(p.charge_c) + " °C, " + (dc > 0 ? "+" : "") + dc + " °C vs the sheet's " + sheetCharge + " °C" +
           (p.density_band && p.density_band !== "average" ? " (" + p.density_band + " density)" : "") + ".");
     }
-    if (proc !== "washed" && !shift) diffs.push("Process: the sheet is for WASHED. " + labelOf(PROCS, state.proc) + " coffee: charge already adjusted above; start the heat cuts one row earlier and watch for an early, soft first crack.");
+    if (proc !== "washed" && !shiftC) diffs.push("Process: the sheet is for WASHED. " + labelOf(PROCS, state.proc) + " coffee: charge already adjusted above; start the heat cuts about 10 °C earlier and watch for an early, soft first crack.");
     var dd = Math.round(t.drop_c - sheetEnd);
     diffs.push(dd === 0 ? "Drop: " + sheetEnd + " °C, the sheet's last row." :
       "Drop: " + Math.round(t.drop_c) + " °C (" + (dd > 0 ? "+" : "") + dd + " °C vs the sheet's " + sheetEnd + " °C row)" +
