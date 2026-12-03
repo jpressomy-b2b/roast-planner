@@ -489,7 +489,7 @@ def public_plan():
             machine = rp.load_machine(FREE_MACHINE)
             machine.pop("_path", None)
         # Jason's own roaster notes never go out as they are: Academy ranges, or the named house-style preset.
-        for k in ("house_levels", "drop_max_c", "_drop_max_note", "house_total_s", "_house_total_note", "house_profile_washed", "house_batches", "house_yellow_frac", "_house_yellow_note", "_fc_note"):
+        for k in ("house_levels", "drop_max_c", "_drop_max_note", "house_total_s", "_house_total_note", "house_profile_washed", "house_batches", "house_yellow_frac", "_house_yellow_note", "_fc_note", "house_total_by_level", "_plate", "_start_charge_note"):
             machine.pop(k, None)
         machine["house_levels"] = dict(ACADEMY_LEVELS)
         if body.get("house_style"):

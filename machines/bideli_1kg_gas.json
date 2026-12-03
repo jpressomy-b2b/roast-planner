@@ -1,27 +1,78 @@
 {
- "name": "Bideli BD-01 1 kg gas drum (BD-01WT/NT)",
- "uncalibrated": true,
- "fc_c": 200,
- "capacity_kg": 1.3,
- "nominal_batch_kg": 0.8,
- "base_charge_c": null,
- "start_charge_c": 200,
- "_start_charge_note": "ESTIMATE, not measured on this machine: No published Bideli gas charge. Thin-wall direct-fire drum -> low end of 199-213 C (scorch risk).",
- "heat": {
-  "type": "gas_pressure",
-  "unit": "kPa",
-  "p_max": null,
-  "p_min_flame": null,
-  "_note": "Manual flame / gas-pressure knob (2 kg manual: 'gas pressure adjustment knob', household low-pressure LPG, ~0.2-0.3 kg/h). A Zhihu review says the gas 1 kg has a pressure-difference gauge (压差表), but Bideli also sells an optional VACUUM (drum draft) gauge - not confirmed which one this unit has. Gauge unit, position, max and min-flame pressure UNKNOWN. If the owner's gauge reads mbar divide by 10; inH2O divide by 4.015; psi divide by 0.145. If there is no gas gauge, switch heat to a 0-10 knob scale marked by the owner."
- },
- "air": {
-  "type": "scale",
-  "min": null,
-  "max": null,
-  "step": null,
-  "_note": "'Manual hot air adjustment' only - scale/positions UNKNOWN. Cooling + smoke extraction are independent (separate cooling fan) per Bideli page."
- },
- "_source": "Batch 200-1300 g, double-wall SS drum, LPG/NG/electric, half hot-air half direct fire, 10-15 min, Wi-Fi Artisan option: https://www.bidelicoffeeroaster.com/bideli-1kg-electric-gas-coffee-roaster/coffee-bean-roasting-machine-for-coffee-shop . Gas gauge mention: https://zhuanlan.zhihu.com/p/389391035 (snippet). Gas knob/LPG use: https://manuals.plus/m/6611aee24d61b9841e170e9580c447841653602f60df1141e1aa4e83de91691d (2 kg manual, snippet). Burner kW: not published (page's 0.31 kW is electrical load). Full notes: ../04_machines_bideli_hasgaranti_dongyi.md",
- "_note": "No published gas-1kg charge temp, FC temp or curve found. Electric 1 kg reviewer scorched a 400 g batch charging at 204 C (400 F) - weak evidence, different heat source (https://buenavita.com/first-impressions-bideli-1-kg-electric/). Thermocouple type/position UNKNOWN; Fuji controllers show BT + air temp. fc_c 200 is the tool default placeholder - measure BT at audible FC.",
- "_nominal_note": "nominal_batch_kg = default batch when none is given (maker range 200-1300 g) - Claude's working default, not a spec. Set to your usual batch."
+  "name": "Bideli BD-01WTS (1 kg LPG drum) - Jpresso",
+  "uncalibrated": false,
+  "fc_c": 199,
+  "capacity_kg": 1.0,
+  "nominal_batch_kg": 0.6,
+  "base_charge_c": null,
+  "start_charge_c": 180,
+  "_start_charge_note": "HOUSE: median charge bean-probe reading of 239 Bideli batches (Jason's Artisan logs) = 179-180 C for 0.3 and 0.6 kg alike.",
+  "heat": {
+    "type": "gas_pressure",
+    "unit": "kPa",
+    "p_max": null,
+    "p_min_flame": null,
+    "owner_start_kpa": 1.0,
+    "_owner_panel": "Jason 3 Dec 2026: LEIERDA capsule pressure gauge 0-6 kPa (0-600 mmAq) above an OPEN/CLOSE gas valve = burner pressure after the valve. Heat starts at 1.0 or 0.9 kPa. The Roast Guide fits the plan so its strongest step = his start pressure (FITTED, not measured); lowest stable flame not measured yet."
+  },
+  "air": {
+    "type": "scale",
+    "min": null,
+    "max": null,
+    "step": null,
+    "_note": "'Manual hot air adjustment' only - scale/positions UNKNOWN. Cooling + smoke extraction are independent (separate cooling fan) per Bideli page."
+  },
+  "_source": "Batch 200-1300 g, double-wall SS drum, LPG/NG/electric, half hot-air half direct fire, 10-15 min, Wi-Fi Artisan option: https://www.bidelicoffeeroaster.com/bideli-1kg-electric-gas-coffee-roaster/coffee-bean-roasting-machine-for-coffee-shop . Gas gauge mention: https://zhuanlan.zhihu.com/p/389391035 (snippet). Gas knob/LPG use: https://manuals.plus/m/6611aee24d61b9841e170e9580c447841653602f60df1141e1aa4e83de91691d (2 kg manual, snippet). Burner kW: not published (page's 0.31 kW is electrical load). Full notes: ../04_machines_bideli_hasgaranti_dongyi.md",
+  "_note": "No published gas-1kg charge temp, FC temp or curve found. Electric 1 kg reviewer scorched a 400 g batch charging at 204 C (400 F) - weak evidence, different heat source (https://buenavita.com/first-impressions-bideli-1-kg-electric/). Thermocouple type/position UNKNOWN; Fuji controllers show BT + air temp. fc_c 200 is the tool default placeholder - measure BT at audible FC.",
+  "_nominal_note": "nominal_batch_kg = default batch when none is given (maker range 200-1300 g) - Claude's working default, not a spec. Set to your usual batch.",
+  "_plate": "Jason's plate photo 3 Dec 2026: model BD-01WTS, capacity 1 kg, 1 phase 220 V 50 Hz, 310 W, LPG, 94x67x101 cm, 100 kg, serial BDLI20190201WTS012, made 13-02-2019, Guangzhou Bide General Equipment (gzbideli.com).",
+  "_fc_note": "Median first-crack bean temp of 239 Bideli batches in Jason's Artisan logs (2022-2024), range 193-208 C.",
+  "house_yellow_frac": 0.5,
+  "_house_yellow_note": "Bideli logs: yellow at ~50 % of the roast (0.6 kg medium: 4:48 of 9:36).",
+  "house_total_s": 576,
+  "house_total_by_level": {
+    "medium_light": 498,
+    "medium": 576,
+    "medium_dark": 615
+  },
+  "_house_total_note": "Median total of Jason's 0.6 kg Bideli batches: medium-light 8:18, medium 9:36, medium-dark 10:15 (0.3 kg runs ~1 min shorter).",
+  "house_batches": {
+    "_source": "Jason's Artisan logs, Drive folder, 2022-2024, Bideli batches with FC + drop marked (median per level and batch size)",
+    "medium_0.6kg": {
+      "n": 53,
+      "charge_c": 180,
+      "tp": "0:48 at 67 C",
+      "yellow": "4:48",
+      "fc": "8:00 at 199 C",
+      "drop": "9:36 at 220 C",
+      "dtr_pct": 16.8
+    },
+    "medium_dark_0.6kg": {
+      "n": 19,
+      "charge_c": 180,
+      "tp": "0:45 at 68 C",
+      "yellow": "4:48",
+      "fc": "7:42 at 200 C",
+      "drop": "10:15 at 230 C",
+      "dtr_pct": 24.9
+    },
+    "medium_light_0.6kg": {
+      "n": 55,
+      "charge_c": 179,
+      "tp": "0:48 at 69 C",
+      "yellow": "4:38",
+      "fc": "7:33 at 199 C",
+      "drop": "8:18 at 211 C",
+      "dtr_pct": 10.4
+    },
+    "medium_0.3kg": {
+      "n": 29,
+      "charge_c": 179,
+      "tp": "0:45 at 90 C",
+      "yellow": "3:21",
+      "fc": "6:54 at 201 C",
+      "drop": "8:06 at 217 C",
+      "dtr_pct": 19.1
+    }
+  }
 }

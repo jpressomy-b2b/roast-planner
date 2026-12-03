@@ -122,7 +122,7 @@
 <body>
 <header>
   <h1>JPRESSO <span>ROAST GUIDE</span></h1>
-  <p>Has Garanti HSR 5 · 14-minute house roast · medium &amp; medium-dark</p>
+  <p id="subtitle">Has Garanti HSR 5 · 14-minute house roast · medium &amp; medium-dark</p>
   <nav>
     <button id="nav-plan" class="on">Plan a roast</button>
     <button id="nav-sheet">House sheet</button>
@@ -135,6 +135,12 @@
 <!-- ================= PLAN ================= -->
 <section id="tab-plan">
   <div class="card">
+    <div class="q">Roaster</div>
+    <div class="chips" id="roaster">
+      <button type="button" data-v="has_garanti_5kg_gas" class="chip">Has Garanti HSR 5</button>
+      <button type="button" data-v="bideli_1kg_gas" class="chip">Bideli 1 kg</button>
+    </div>
+
     <div class="q">1 · One origin or a blend?</div>
     <div class="chips" id="kind">
       <button type="button" data-v="single" class="chip on">Single origin</button>
@@ -266,6 +272,7 @@
 
   var state = store.get("rq_state", { region: "colombia", proc: "washed", level: "medium", use: "espresso" });
   var settings = store.get("rq_settings", { charge: null, pmax: null, machine: "has_garanti_5kg_gas" });
+  if (!settings.chargeBy) { settings.chargeBy = {}; if (settings.charge) settings.chargeBy.has_garanti_5kg_gas = settings.charge; }
 
   function chips(boxId, items, key, onPick) {
     var box = $(boxId); box.innerHTML = "";
@@ -355,8 +362,8 @@
     if (num("altitude") != null) b.altitude = num("altitude");
     if (num("density") != null) b.density = num("density");
     if (num("moisture") != null) b.moisture = num("moisture");
-    b.batch_kg = num("batch") || 4;
-    if (settings.charge) b.base_charge_c = settings.charge;
+    b.batch_kg = num("batch") || (isBideli() ? 0.6 : 4);
+    if (usualCharge()) b.base_charge_c = usualCharge();
     else if (houseKnobMode()) b.base_charge_c = sheet.steps[0].bt_c;
     return b;
   }
@@ -373,6 +380,11 @@
   // pressure (f); power share = sqrt(f). We scale power so the plan's strongest step = the sheet's top knob (3.5):
   // FITTED to Jason's house sheet, not measured. gasMaxE = strongest power share in the plan being drawn.
   var gasMaxE = 1;
+  function curMachine() { return settings.machine || "has_garanti_5kg_gas"; }
+  function isBideli() { return curMachine() === "bideli_1kg_gas"; }
+  function bideliStart() { return (settings.startKpa || {}).bideli_1kg_gas || 1.0; }
+  // Usual charge is kept PER roaster (the HSR's 205 °C must never land on the Bideli).
+  function usualCharge() { return (settings.chargeBy || {})[curMachine()] || null; }
   function houseKnobMode() { return !!sheet && (settings.machine || "has_garanti_5kg_gas") === "has_garanti_5kg_gas"; }
   function topKnob() { return Math.max.apply(null, sheet.steps.map(function (x) { return x.heat; })); }
   function knobWithGauge(k) {
@@ -386,6 +398,12 @@
     if (houseKnobMode()) {
       var k = Math.round(Math.sqrt(f) / gasMaxE * topKnob() / 0.5) * 0.5;
       return knobWithGauge(Math.max(0.5, k));
+    }
+    if (isBideli()) {
+      // Bideli BD-01WTS: burner gauge in kPa after the valve. The plan's strongest step = his start pressure (1.0 kPa),
+      // the rest scaled by gas flow (pressure ~ power squared). FITTED to his start, not measured per step.
+      var kp = bideliStart() * Math.pow(Math.sqrt(f) / gasMaxE, 2);
+      return (Math.round(kp / 0.05) * 0.05).toFixed(2) + " kPa";
     }
     if (settings.pmax) return (f * settings.pmax).toFixed(1) + " kPa";
     return f.toFixed(2) + " × full";
@@ -740,16 +758,17 @@
   }
 
   function loadSettings() {
-    $("s_charge").value = settings.charge || "";
+    $("s_charge").value = usualCharge() || "";
     $("s_pmax").value = settings.pmax || "";
     $("s_unit").value = settings.gasUnit || "mbar";
     drawKnobInputs();
   }
   $("s_save").onclick = function () {
     var c = parseFloat($("s_charge").value), pm = parseFloat($("s_pmax").value);
-    settings.charge = c >= 100 && c <= 300 ? c : null;
+    settings.chargeBy = settings.chargeBy || {};
+    settings.chargeBy[$("s_machine").value || curMachine()] = c >= 100 && c <= 300 ? c : null;
     settings.pmax = pm > 0 ? pm : null;
-    settings.machine = $("s_machine").value || "has_garanti_5kg_gas";
+    var newMachine = $("s_machine").value || "has_garanti_5kg_gas";
     var kt = {};
     [].forEach.call(document.querySelectorAll("#s_knobs input"), function (inp) {
       var v = parseFloat(inp.value);
@@ -758,7 +777,7 @@
     settings.knobKpa = kt;
     settings.gasUnit = $("s_unit").value || "mbar";
     store.set("rq_settings", settings);
-    drawSheet();
+    setRoaster(newMachine);
     $("s_msg").textContent = "Saved ✓";
   };
   fetch("api/machines").then(function (r) { return r.json(); }).then(function (list) {
@@ -766,10 +785,28 @@
     $("s_machine").value = settings.machine || "has_garanti_5kg_gas";
   });
 
-  fetch("api/house_sheet?machine=" + encodeURIComponent(settings.machine || "has_garanti_5kg_gas"))
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (j) { sheet = j && j.steps ? j : null; drawSheet(); drawKnobInputs(); })
-    .catch(function () { drawSheet(); });
+  // Switching roaster: sheet (HSR only), batch default, header, gas units all follow.
+  var SUBTITLE = { has_garanti_5kg_gas: "Has Garanti HSR 5 · 14-minute house roast · medium & medium-dark",
+                   bideli_1kg_gas: "Bideli BD-01WTS 1 kg · gas in kPa from your 1.0 start · ~9:36 medium at 0.6 kg" };
+  function setRoaster(id) {
+    var prev = curMachine();
+    settings.machine = id; store.set("rq_settings", settings);
+    Array.prototype.forEach.call($("roaster").children, function (b) { b.classList.toggle("on", b.getAttribute("data-v") === id); });
+    $("subtitle").textContent = SUBTITLE[id] || id;
+    if ($("s_machine").value !== id) $("s_machine").value = id;
+    $("s_charge").value = usualCharge() || "";
+    // batch: only replace the default of the other roaster, never a number Jason typed
+    var bt = num("batch");
+    if (bt == null || (prev !== id && (bt === 4 || bt === 0.6))) $("batch").value = id === "bideli_1kg_gas" ? 0.6 : 4;
+    fetch("api/house_sheet?machine=" + encodeURIComponent(id))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { sheet = j && j.steps ? j : null; drawSheet(); drawKnobInputs(); })
+      .catch(function () { sheet = null; drawSheet(); });
+  }
+  Array.prototype.forEach.call($("roaster").children, function (b) {
+    b.onclick = function () { setRoaster(b.getAttribute("data-v")); $("out").innerHTML = ""; };
+  });
+  setRoaster(curMachine());
 
   drawChips();
   fillRegion(regionById[state.region] || REGIONS[3]);

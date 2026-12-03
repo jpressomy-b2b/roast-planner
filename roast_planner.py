@@ -438,7 +438,8 @@ def plan(bean, machine):
     if band == "high":
         total -= 20       # DERIVED from Royal logs (~40 s shorter per +50 g/L is OUR number, not Royal's)
     # The roaster's own target total time (e.g. Jason's Has Garanti = 14:00) replaces the generic targets.
-    house_total = machine.get("house_total_s")
+    # Per-level house totals when the logs give them (e.g. Bideli: medium-dark runs ~40 s longer than medium).
+    house_total = (machine.get("house_total_by_level") or {}).get(level) or machine.get("house_total_s")
     if house_total:
         total = float(house_total)
         why.append(("TIME", "Total %s = this roaster's house target. %s" % (mmss(total), machine.get("_house_total_note") or ""),
