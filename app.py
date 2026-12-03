@@ -502,7 +502,7 @@ def public_plan():
         machine = rp.load_machine(FREE_MACHINE)
         machine.pop("_path", None)
         machine["house_levels"] = dict(ACADEMY_LEVELS)
-        for k in ("components", "base_charge_c", "batch_kg"):
+        for k in ("components", "base_charge_c", "batch_kg", "charge_c_fixed"):
             bean.pop(k, None)
 
     try:
