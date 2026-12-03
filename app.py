@@ -117,6 +117,7 @@ def clean_bean(raw):
         "water_activity": _num(raw.get("water_activity"), 0.2, 0.9),
         "batch_kg": _num(raw.get("batch_kg"), 0.01, 500),
         "base_charge_c": _num(raw.get("base_charge_c"), 100, 300),
+        "charge_c_fixed": _num(raw.get("charge_c_fixed"), 100, 300),
     }
     method = raw.get("density_method")
     bean["density_method"] = method if method in ("sinar", "cylinder") else None

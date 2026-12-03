@@ -395,6 +395,20 @@ def plan(bean, machine):
         charge_txt = "no charge temperature - this machine type is profiled by air temperature, not a drum charge"
         charge_value = None
 
+    # The roaster's own charge for THIS batch (e.g. Jason picks 180 / 185 / 195 / 200 C per coffee) wins over the
+    # suggestion; the suggestion stays visible so the two can be compared.
+    fixed = bean.get("charge_c_fixed")
+    if fixed and charge_value is not None:
+        suggested = charge_value
+        charge_value = int(round(fixed))
+        charge_txt = "%d C  (your charge today; the planner would suggest %d)" % (charge_value, suggested)
+        warn[:] = [w for w in warn if "is an ESTIMATE (no usual charge" not in w]
+        d = charge_value - suggested
+        if abs(d) >= 8:
+            warn.append("Your charge is %d C %s than suggested: expect yellow and first crack %s than the times shown "
+                        "(no published rule for how much - check your time to yellow)."
+                        % (abs(d), "hotter" if d > 0 else "cooler", "earlier" if d > 0 else "later"))
+
     # ---------------- Development & drop ----------------
     # A machine file can carry the roaster's OWN drop temperatures (absolute C on that probe) - they win.
     lv = dict(HOUSE_LEVELS[level])

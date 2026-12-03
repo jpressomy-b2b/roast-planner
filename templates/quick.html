@@ -166,6 +166,11 @@
     <div class="q"><span class="qn">5</span> · For</div>
     <div class="chips" id="uses"></div>
 
+    <div class="row2" style="margin-top:12px">
+      <div><label for="chargetoday">Charge today (°C) <span class="hint">optional</span></label>
+        <input id="chargetoday" type="number" inputmode="numeric" placeholder="empty = planner suggests"></div>
+    </div>
+
     <details style="margin-top:14px" id="moredet">
       <summary>Altitude, density, batch (optional, makes it more accurate)</summary>
       <div class="row2">
@@ -364,6 +369,8 @@
     if (num("moisture") != null) b.moisture = num("moisture");
     b.batch_kg = num("batch") || (isBideli() ? 0.6 : 4);
     if (usualCharge()) b.base_charge_c = usualCharge();
+    var ct = num("chargetoday");
+    if (ct != null && ct >= 100 && ct <= 300) b.charge_c_fixed = ct;   // his own charge for this batch wins
     else if (houseKnobMode() && sheet.charge_is_base) b.base_charge_c = sheet.steps[0].bt_c;
     return b;
   }
@@ -491,7 +498,8 @@
       (p.blend ? " · blend avg " + p.blend.mean + " g/L" : (p.bean && p.bean.density ? " · " + p.bean.density + " g/L" : "")) +
       (p.density_band ? " (" + p.density_band + ")" : "") + (p.batch_fill_pct ? " · " + (p.bean.batch_kg || "") + " kg" : "") }));
     c.appendChild(el("div", { class: "big" }, [
-      tile("Charge", p.charge_c != null ? Math.round(p.charge_c) + " °C" : "—", est ? "estimate · set yours in My roaster" : "from your usual charge", true),
+      tile("Charge", p.charge_c != null ? Math.round(p.charge_c) + " °C" : "—", /your charge today/.test(p.charge || "") ? "yours today · planner: " + ((/suggest (\d+)/.exec(p.charge) || [])[1] || "?") + " °C"
+        : est ? "estimate · set yours in My roaster" : "from your usual charge", true),
       tile("1st crack", t.first_crack, "~" + Math.round(t.first_crack_c) + " °C"),
       tile("Drop", Math.round(t.drop_c) + " °C", "at " + t.total),
       tile("Development", Math.round(t.dtr_pct) + " %", t.development + " after 1st crack")
@@ -600,7 +608,7 @@
         el("td", { class: "t", text: isCharge ? "0:00" : (past ? "after drop" : (tm != null ? "~" + mmss(tm) : "—")) }),
         el("td", { class: "n", text: (isCharge && p.charge_c != null ? Math.round(p.charge_c) : st.bt_c) + " °C" }),
         el("td", { text: isCharge && p.charge_c != null && Math.round(p.charge_c) !== st.bt_c
-          ? "Charge (sheet " + st.bt_c + " °C, adjusted for this coffee)" : (st.event || "") }),
+          ? "Charge (sheet " + st.bt_c + " °C, " + (/your charge today/.test(p.charge || "") ? "your charge today)" : "adjusted for this coffee)") : (st.event || "") }),
         el("td", { class: "n" + (adj[i].hc ? " chg" : ""), title: adj[i].hc ? "sheet: " + st.heat : "", text: heatLabel(adj[i].heat) }),
         el("td", { class: "n" + (adj[i].ac ? " chg" : ""), title: adj[i].ac ? "sheet: " + st.air : "", text: String(adj[i].air) }),
         el("td", { class: "po" })
