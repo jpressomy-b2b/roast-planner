@@ -98,7 +98,25 @@
   footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }
   footer a { color: var(--purple); }
 
-  @media print { header nav, #tab-plan > .card:first-child, .noprint, footer { display: none !important; } body { background: #fff; } }
+  /* Print / save as PDF: only the plan, black on white, with an empty "Actual" column to write the real batch in. */
+  .po { display: none; }
+  .printbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .printbar .hint { margin: 0; }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    header nav, #tab-plan > .card:first-child, .noprint, footer, #out details { display: none !important; }
+    html, body, main, section { background: #fff !important; color: #000; min-height: 0 !important; }
+    body { font-size: 10.5pt; }
+    th, td { padding-top: 4px !important; padding-bottom: 4px !important; }
+    header { padding: 0 0 6px; background: none !important; color: #000; border-bottom: 2px solid #4E1F73; }
+    header h1, header p { color: #000 !important; }
+    .card { box-shadow: none !important; border: 1px solid #bbb; padding: 10px 12px; margin: 0 0 10px; break-inside: auto; }
+    .po { display: block; }
+    th.po, td.po { display: table-cell; min-width: 22mm; border-left: 1px solid #999; }
+    tr { break-inside: avoid; }
+    h2, h3 { break-after: avoid; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
 </style>
 </head>
 <body>
@@ -403,6 +421,13 @@
     store.set("rq_state", state);
     Promise.all(jobs).then(function (res) {
       out.innerHTML = "";
+      var pb = el("button", { type: "button", class: "go", style: "width:auto;margin:0;padding:0 22px", text: "Print / save as PDF" });
+      pb.onclick = function () { window.print(); };
+      out.appendChild(el("div", { class: "printbar noprint" }, [pb,
+        el("div", { class: "hint", text: "Prints only the plan, with an empty \"Actual\" column to write your real times and temps." })]));
+      out.appendChild(el("div", { class: "po", style: "font-size:10pt;margin:0 0 8px" }, [
+        "Printed " + new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) +
+        (bean.batch_kg ? " · batch " + bean.batch_kg + " kg" : "") + " · Batch no. ________ · Roaster ____________"]));
       if (blend.length >= 2 && separate) {
         var why = [];
         if (spread >= 30) why.push("These origins are " + Math.round(spread) + " g/L apart");
@@ -464,11 +489,13 @@
       var key = /CHARGE|YELLOW|LAST|FIRST CRACK|DROP/.test(s.event);
       tb.appendChild(el("tr", { class: key ? "key" : "" }, [
         el("td", { class: "t", text: s.time }), el("td", { text: friendly(s.event) }),
-        el("td", { class: "n", text: gas(s.heat) }), el("td", { class: "n", text: s.air === "-" ? "10" : s.air })
+        el("td", { class: "n", text: gas(s.heat) }), el("td", { class: "n", text: s.air === "-" ? "10" : s.air }),
+        el("td", { class: "po" })
       ]));
     });
     var appTable = el("div", { class: "tw" }, [el("table", {}, [
-      el("thead", {}, [el("tr", {}, ["Time", "What to do", house ? "Heat" : "Gas", "Fan 0–10"].map(function (h) { return el("th", { text: h }); }))]), tb])]);
+      el("thead", {}, [el("tr", {}, ["Time", "What to do", house ? "Heat" : "Gas", "Fan 0–10"].map(function (h) { return el("th", { text: h }); })
+        .concat([el("th", { class: "po", text: "Actual" })]))]), tb])]);
     if (house) {
       c.appendChild(el("details", { style: "margin-top:12px" }, [
         el("summary", { text: "App's own step plan (timing method, knob fitted to the house sheet)" }),
@@ -537,13 +564,15 @@
         el("td", { text: isCharge && p.charge_c != null && Math.round(p.charge_c) !== st.bt_c
           ? "Charge (sheet " + st.bt_c + " °C, adjusted for this coffee)" : (st.event || "") }),
         el("td", { class: "n" + (adj[i].hc ? " chg" : ""), title: adj[i].hc ? "sheet: knob " + st.heat : "", text: knobWithGauge(adj[i].heat) }),
-        el("td", { class: "n" + (adj[i].ac ? " chg" : ""), title: adj[i].ac ? "sheet: " + st.air : "", text: String(adj[i].air) })
+        el("td", { class: "n" + (adj[i].ac ? " chg" : ""), title: adj[i].ac ? "sheet: " + st.air : "", text: String(adj[i].air) }),
+        el("td", { class: "po" })
       ]);
     });
     c.appendChild(el("h3", { text: why.length ? "House sheet · adjusted for this coffee" : "House sheet · Has Garanti washed" }));
     c.appendChild(el("div", { class: "hint", text: "Preheat " + sheet.preheat_c + " °C " + sheet.preheat_min.join("–") + " min · drum " + sheet.drum_speed + " · " + sheet.charge_rule + ". Times (~) are worked out from this plan: ESTIMATE until a real batch log replaces them." }));
     c.appendChild(el("div", { class: "tw" }, [el("table", {}, [
-      el("thead", {}, [el("tr", {}, ["Time", "Bean", "Event", "Heat", "Air"].map(function (h) { return el("th", { text: h }); }))]),
+      el("thead", {}, [el("tr", {}, ["Time", "Bean", "Event", "Heat", "Air"].map(function (h) { return el("th", { text: h }); })
+        .concat([el("th", { class: "po", text: "Actual" })]))]),
       el("tbody", {}, rows)])]));
 
     // differences from the sheet
