@@ -21,9 +21,11 @@ and a cookie keeps you signed in for 90 days. With no ACCESS_KEY set (local run)
 Run locally:  python app.py   ->  http://127.0.0.1:8790
 """
 
+import ast
 import hashlib
 import hmac
 import os
+import re
 import time
 from collections import defaultdict, deque
 
@@ -229,6 +231,18 @@ def api_machines():
     return jsonify(machine_library())
 
 
+@app.get("/api/house_sheet")
+def api_house_sheet():
+    # PRIVATE (behind ACCESS_KEY like every non-public route): Jason's printed house profile for a machine.
+    mid = request.args.get("machine", "has_garanti_5kg_gas")
+    if mid not in {m["id"] for m in machine_library()}:
+        abort(404)
+    sheet = rp.load_machine(mid).get("house_profile_washed")
+    if not sheet:
+        abort(404)
+    return jsonify(sheet)
+
+
 @app.post("/api/plan")
 def api_plan():
     body = request.get_json(silent=True) or {}
@@ -331,6 +345,7 @@ def is_pro(auth_header):
 def _public_result(result, pro):
     """Trim what a visitor sees: free = % only and no machine notes."""
     result["pro"] = pro
+    result["process"] = (result.get("bean") or {}).get("process")
     result["machine_design"] = None
     result["machine"] = (result.get("machine") or "").replace(" - Jpresso house roaster", "")
     result.pop("bean", None)
@@ -342,6 +357,108 @@ def _public_result(result, pro):
             s["heat"] = None
             s["air"] = None
     return result
+
+
+# ---------------------------------------------------------------------------
+# Pro: "My roast logs" - read the user's own Artisan .alog files and return their roaster's real numbers.
+# Nothing is stored: the files are read in memory and only the medians go back to the browser.
+# ---------------------------------------------------------------------------
+
+ALOG_MAX_FILES = 40
+ALOG_MAX_BYTES = 600 * 1024
+_COMPUTED = re.compile(r"'computed'\s*:\s*(\{[^{}]*\})")
+
+
+def read_alog_events(raw):
+    """Only Artisan's flat 'computed' block is parsed (ast.literal_eval on that small dict, never the whole file):
+    CHARGE / TP / DRY (yellow) / FCs / DROP times + bean temps. Returns None when the batch never reached FC + drop."""
+    m = _COMPUTED.search(raw)
+    if not m or len(m.group(1)) > 20000:
+        return None
+    try:
+        c = ast.literal_eval(m.group(1))
+    except (ValueError, SyntaxError, MemoryError, RecursionError):
+        return None
+    if not isinstance(c, dict):
+        return None
+    num = lambda k: c.get(k) if isinstance(c.get(k), (int, float)) and c.get(k) > 0 else None
+    fc_t, fc_c = num("FCs_time"), num("FCs_BT")
+    drop_t = num("DROP_time") or num("totaltime")
+    if not (fc_t and fc_c and drop_t and drop_t > fc_t):
+        return None
+    return {"charge_c": num("CHARGE_BT"), "tp_t": num("TP_time"), "tp_c": num("TP_BT"),
+            "yellow_t": num("DRY_time"), "fc_t": fc_t, "fc_c": fc_c, "drop_t": drop_t, "drop_c": num("DROP_BT")}
+
+
+def _median(vals):
+    v = sorted(x for x in vals if x is not None)
+    if not v:
+        return None
+    n = len(v)
+    return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2.0
+
+
+def apply_calibration(machine, cal, keep_total=False):
+    """Pro user's own numbers (from /api/public/calibrate, sent back by their browser) - each checked to a sane range."""
+    if not isinstance(cal, dict):
+        return
+    def rng(k, lo, hi):
+        try:
+            v = float(cal.get(k))
+        except (TypeError, ValueError):
+            return None
+        return v if lo <= v <= hi else None
+    fc, yf, tot = rng("fc_c", 185, 215), rng("yellow_frac", 0.25, 0.6), rng("total_s", 360, 1200)
+    n = int(rng("batches", 1, 10000) or 0)
+    if fc:
+        machine["fc_c"] = round(fc, 1)
+    if yf:
+        machine["house_yellow_frac"] = round(yf, 3)
+        machine["_house_yellow_note"] = "From your own Artisan logs (%d batches)." % n
+    if tot and not keep_total:
+        machine["house_total_s"] = round(tot)
+        machine["_house_total_note"] = "Median total of your own Artisan logs (%d batches)." % n
+
+
+@app.route("/api/public/calibrate", methods=["POST", "OPTIONS"])
+def public_calibrate():
+    if request.method == "OPTIONS":
+        return "", 204
+    if _rate_limited():
+        return jsonify({"error": "Too many requests from this connection. Try again in an hour."}), 429
+    if not is_pro(request.headers.get("Authorization")):
+        return jsonify({"error": "Reading your roast logs is a Pro feature."}), 403
+    if (request.content_length or 0) > ALOG_MAX_FILES * ALOG_MAX_BYTES:
+        return jsonify({"error": "Too much data: up to %d files at a time." % ALOG_MAX_FILES}), 413
+    files = request.files.getlist("logs")[:ALOG_MAX_FILES]
+    batches, skipped = [], []
+    for f in files:
+        name = os.path.basename(f.filename or "log")[:80]
+        raw = f.read(ALOG_MAX_BYTES + 1)
+        if not name.lower().endswith(".alog") or len(raw) > ALOG_MAX_BYTES:
+            skipped.append(name)
+            continue
+        ev = read_alog_events(raw.decode("utf-8", errors="replace"))
+        if ev:
+            ev["name"] = name
+            batches.append(ev)
+        else:
+            skipped.append(name)
+    if not batches:
+        return jsonify({"error": "No usable batches: each log needs first crack and drop marked in Artisan.",
+                        "skipped": skipped}), 400
+    med = lambda k: _median([b[k] for b in batches])
+    yfs = [b["yellow_t"] / b["drop_t"] for b in batches if b.get("yellow_t")]
+    dtrs = [(b["drop_t"] - b["fc_t"]) / b["drop_t"] * 100 for b in batches]
+    out = {
+        "batches": len(batches), "skipped": skipped,
+        "fc_c": med("fc_c"), "fc_c_min": min(b["fc_c"] for b in batches), "fc_c_max": max(b["fc_c"] for b in batches),
+        "charge_c": med("charge_c"), "tp_t": med("tp_t"), "tp_c": med("tp_c"),
+        "yellow_frac": _median(yfs), "total_s": med("drop_t"), "fc_t": med("fc_t"),
+        "drop_c": med("drop_c"), "dtr": _median(dtrs),
+        "list": [{k: b.get(k) for k in ("name", "fc_t", "fc_c", "drop_t", "drop_c")} for b in batches],
+    }
+    return jsonify(out)
 
 
 @app.route("/api/public/machines", methods=["GET", "OPTIONS"])
@@ -372,11 +489,12 @@ def public_plan():
             machine = rp.load_machine(FREE_MACHINE)
             machine.pop("_path", None)
         # Jason's own roaster notes never go out as they are: Academy ranges, or the named house-style preset.
-        for k in ("house_levels", "drop_max_c", "_drop_max_note", "house_total_s", "_house_total_note"):
+        for k in ("house_levels", "drop_max_c", "_drop_max_note", "house_total_s", "_house_total_note", "house_profile_washed", "house_batches", "house_yellow_frac", "_house_yellow_note", "_fc_note"):
             machine.pop(k, None)
         machine["house_levels"] = dict(ACADEMY_LEVELS)
         if body.get("house_style"):
             house_style(machine)
+        apply_calibration(machine, body.get("calibration"), keep_total=bool(body.get("house_style")))
         if bean.get("base_charge_c"):
             machine["base_charge_c"] = bean["base_charge_c"]
     else:

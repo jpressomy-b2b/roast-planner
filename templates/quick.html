@@ -76,6 +76,8 @@
   td.n { font-weight: 700; color: var(--purple); white-space: nowrap; }
   td.t { font-weight: 600; white-space: nowrap; }
   tr.key td { background: var(--gold-soft); }
+  td.chg { color: #b0451c; font-weight: 700; }
+  td.chg::after { content: " *"; }
   .tw { overflow-x: auto; }
   .warn { background: #fdf1e4; border: 1px solid #efcf9f; border-radius: 12px; padding: 12px 14px; }
   .warn b { color: var(--warn); }
@@ -101,9 +103,10 @@
 <body>
 <header>
   <h1>JPRESSO <span>ROAST GUIDE</span></h1>
-  <p>Has Garanti HGS 5 · 14-minute house roast · medium &amp; medium-dark</p>
+  <p>Has Garanti HSR 5 · 14-minute house roast · medium &amp; medium-dark</p>
   <nav>
     <button id="nav-plan" class="on">Plan a roast</button>
+    <button id="nav-sheet">House sheet</button>
     <button id="nav-fix">Fix my cup</button>
     <button id="nav-set">My roaster</button>
   </nav>
@@ -150,6 +153,11 @@
   <div id="out"></div>
 </section>
 
+<!-- ================= HOUSE SHEET ================= -->
+<section id="tab-sheet" class="hidden">
+  <div class="card" id="sheetbox"><div class="hint">Loading…</div></div>
+</section>
+
 <!-- ================= FIX ================= -->
 <section id="tab-fix" class="hidden">
   <div class="card">
@@ -169,6 +177,10 @@
     <label for="s_pmax">Gas gauge reading at FULL flame (kPa)</label>
     <input id="s_pmax" type="number" step="0.1" inputmode="decimal" placeholder="e.g. 4.0">
     <div class="hint">With this, gas is shown in kPa. Without it, gas is shown as a share of full-flame pressure (e.g. 0.42 × full).</div>
+    <label for="s_unit">Gas gauge at each heat knob number</label>
+    <select id="s_unit"><option value="mbar">mbar</option><option value="kPa">kPa</option></select>
+    <div class="hint" style="margin-top:0">Burner on, set the knob, wait for the needle to settle, write the reading. If the needle does not move when you turn the knob, the gauge reads the gas supply, not the burner: then this table cannot help. Fill every knob number you use: those become exact. Gaps between two readings are worked out (marked ≈).</div>
+    <div id="s_knobs"></div>
     <label for="s_machine">Roaster</label>
     <select id="s_machine"></select>
     <button class="go" id="s_save" type="button">Save</button>
@@ -292,9 +304,9 @@
   $("blendadd").onclick = function () { if ($("blendrows").children.length < 6) blendRow(); };
 
   // ---------------- tabs ----------------
-  ["plan", "fix", "set"].forEach(function (t) {
+  ["plan", "sheet", "fix", "set"].forEach(function (t) {
     $("nav-" + t).onclick = function () {
-      ["plan", "fix", "set"].forEach(function (u) {
+      ["plan", "sheet", "fix", "set"].forEach(function (u) {
         $("tab-" + u).classList.toggle("hidden", u !== t); $("nav-" + u).classList.toggle("on", u === t);
       });
       window.scrollTo(0, 0);
@@ -311,6 +323,7 @@
     if (num("moisture") != null) b.moisture = num("moisture");
     b.batch_kg = num("batch") || 4;
     if (settings.charge) b.base_charge_c = settings.charge;
+    else if (houseKnobMode()) b.base_charge_c = sheet.steps[0].bt_c;
     return b;
   }
   function callPlan(bean) {
@@ -322,10 +335,24 @@
   function mmss(s) { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
 
   // "0.42 x Pmax" -> "1.7 kPa" when the full-flame reading is known
+  // House roaster (Has Garanti HSR 5): heat is a 0-10 panel KNOB. The engine plans gas as a share of full-flame
+  // pressure (f); power share = sqrt(f). We scale power so the plan's strongest step = the sheet's top knob (3.5):
+  // FITTED to Jason's house sheet, not measured. gasMaxE = strongest power share in the plan being drawn.
+  var gasMaxE = 1;
+  function houseKnobMode() { return !!sheet && (settings.machine || "has_garanti_5kg_gas") === "has_garanti_5kg_gas"; }
+  function topKnob() { return Math.max.apply(null, sheet.steps.map(function (x) { return x.heat; })); }
+  function knobWithGauge(k) {
+    var g = knobKpa(k), u = settings.gasUnit || "mbar";
+    return "knob " + k + (g ? " · " + (g.exact ? "" : "≈ ") + g.v.toFixed(u === "mbar" ? 0 : 2) + " " + u : "");
+  }
   function gas(native) {
     var m = /([0-9.]+)\s*x\s*Pmax/.exec(native || "");
     if (!m) return native === "-" ? "off" : native;
     var f = parseFloat(m[1]);
+    if (houseKnobMode()) {
+      var k = Math.round(Math.sqrt(f) / gasMaxE * topKnob() / 0.5) * 0.5;
+      return knobWithGauge(Math.max(0.5, k));
+    }
     if (settings.pmax) return (f * settings.pmax).toFixed(1) + " kPa";
     return f.toFixed(2) + " × full";
   }
@@ -403,6 +430,11 @@
     ]));
     c.appendChild(el("div", { class: "hint", text: "Drying " + Math.round(dry / total * 100) + " % · Maillard " +
       Math.round(mai / total * 100) + " % · Development " + Math.round(dev / total * 100) + " % of " + t.total }));
+    // strongest early power share in this plan (for the knob fit in gas())
+    gasMaxE = Math.max.apply(null, p.steps.map(function (s) {
+      var m = /([0-9.]+)\s*x\s*Pmax/.exec(s.heat || ""); return m ? Math.sqrt(parseFloat(m[1])) : 0; }).concat([0.01]));
+    var house = houseKnobMode();
+    if (house) houseSheetBlock(c, p);
     // steps
     var tb = el("tbody");
     p.steps.forEach(function (s) {
@@ -412,9 +444,17 @@
         el("td", { class: "n", text: gas(s.heat) }), el("td", { class: "n", text: s.air === "-" ? "10" : s.air })
       ]));
     });
-    c.appendChild(el("h3", { text: "Gas & fan" }));
-    c.appendChild(el("div", { class: "tw" }, [el("table", {}, [
-      el("thead", {}, [el("tr", {}, ["Time", "What to do", "Gas", "Fan 0–10"].map(function (h) { return el("th", { text: h }); }))]), tb])]));
+    var appTable = el("div", { class: "tw" }, [el("table", {}, [
+      el("thead", {}, [el("tr", {}, ["Time", "What to do", house ? "Heat" : "Gas", "Fan 0–10"].map(function (h) { return el("th", { text: h }); }))]), tb])]);
+    if (house) {
+      c.appendChild(el("details", { style: "margin-top:12px" }, [
+        el("summary", { text: "App's own step plan (timing method, knob fitted to the house sheet)" }),
+        el("div", { class: "hint", text: "Knob numbers here are scaled so the app's strongest step = your sheet's " + topKnob() + ". FITTED, not measured on the machine." }),
+        appTable]));
+    } else {
+      c.appendChild(el("h3", { text: "Gas & fan" }));
+      c.appendChild(appTable);
+    }
     // rules
     var tips = ["Never add gas during first crack. No changes from 45 s before to 45 s after it.",
       "Check time to yellowing: within ±30 s of " + t.yellowing + ". If not, change the CHARGE next batch.",
@@ -428,6 +468,81 @@
       el("ul", {}, w.map(function (x) { return el("li", { text: x }); }))]));
     return c;
   }
+  // Jason's house sheet laid on this plan's timeline + what this coffee changes versus the sheet.
+  // Times: the sheet has temperatures only. Anchors from this plan: turning point (80 °C = real TP on this roaster, OB Blend Artisan log),
+  // yellow = 150 °C (the sheet's yellow), first crack = machine FC temp, drop. Straight lines between anchors.
+  function houseSheetBlock(c, p) {
+    var t = p.targets;
+    var tpStep = p.steps.filter(function (s) { return /turning point/i.test(s.event); })[0];
+    var anchors = [[tpStep ? secs(tpStep.time) : 84, 80], [secs(t.yellowing), 150], [secs(t.first_crack), t.first_crack_c], [secs(t.total), t.drop_c]];
+    function timeAt(bt) {
+      for (var i = 0; i < anchors.length - 1; i++) {
+        var a = anchors[i], b = anchors[i + 1];
+        if (bt >= a[1] && bt <= b[1]) return a[0] + (b[0] - a[0]) * (bt - a[1]) / Math.max(1, b[1] - a[1]);
+      }
+      return null;
+    }
+    // ---- adjust the washed sheet for THIS coffee (DERIVED from the roast-profile rules; real batch logs replace it)
+    var proc = (p.bean && p.bean.process) || state.proc, band = p.density_band || "average";
+    // Cuts move EARLIER by bean temperature: each row takes the knob the sheet gives shiftC °C hotter.
+    var shiftC = 0, airAdd = 0, fcDrop = 0, why = [];
+    if (proc === "natural" || proc === "honey") { shiftC += 10; why.push(labelOf(PROCS, proc) + ": heat cuts 10 °C earlier (sugars brown faster, crack comes on sooner)."); }
+    if (proc === "anaerobic") { shiftC += 20; why.push("Anaerobic: heat cuts 20 °C earlier (early colour change, short development)."); }
+    if (band === "low") { shiftC += 5; airAdd = 0.5; why.push("Low density: cuts 5 °C earlier again, air +0.5 from yellow (soft beans take heat fast and smoke more)."); }
+    if (band === "high") { fcDrop = 0.5; why.push("Dense: same early heat, knob 0.5 lower from first crack (dense beans race after the crack)."); }
+    if (shiftC > 20) shiftC = 20;
+    var body = sheet.steps.slice(1).sort(function (a, b) { return a.bt_c - b.bt_c; });
+    function knobAt(bt) { var h = body[0].heat; body.forEach(function (r) { if (r.bt_c <= bt) h = r.heat; }); return h; }
+    var n = sheet.steps.length;
+    var yi = sheet.steps.findIndex(function (x) { return /yellow/i.test(x.event); });
+    var fi = sheet.steps.findIndex(function (x) { return /crack/i.test(x.event); });
+    var adj = sheet.steps.map(function (st, i) {
+      var h = i === 0 ? st.heat : knobAt(st.bt_c + shiftC);
+      if (fcDrop && fi >= 0 && i >= fi) h = Math.max(0.5, h - fcDrop);
+      var a = st.air + (airAdd && yi >= 0 && i >= yi ? airAdd : 0);
+      return { heat: h, air: Math.min(10, a), hc: h !== st.heat, ac: a !== st.air };
+    });
+    var first = true;
+    var rows = sheet.steps.map(function (st, i) {
+      var isCharge = first; first = false;
+      var past = !isCharge && st.bt_c > t.drop_c + 0.5;
+      var tm = isCharge ? 0 : timeAt(st.bt_c);
+      var key = /charge|yellow|crack/i.test(st.event);
+      return el("tr", { class: key ? "key" : "", style: past ? "opacity:.45" : "" }, [
+        el("td", { class: "t", text: isCharge ? "0:00" : (past ? "after drop" : (tm != null ? "~" + mmss(tm) : "—")) }),
+        el("td", { class: "n", text: (isCharge && p.charge_c != null ? Math.round(p.charge_c) : st.bt_c) + " °C" }),
+        el("td", { text: isCharge && p.charge_c != null && Math.round(p.charge_c) !== st.bt_c
+          ? "Charge (sheet " + st.bt_c + " °C, adjusted for this coffee)" : (st.event || "") }),
+        el("td", { class: "n" + (adj[i].hc ? " chg" : ""), title: adj[i].hc ? "sheet: knob " + st.heat : "", text: knobWithGauge(adj[i].heat) }),
+        el("td", { class: "n" + (adj[i].ac ? " chg" : ""), title: adj[i].ac ? "sheet: " + st.air : "", text: String(adj[i].air) })
+      ]);
+    });
+    c.appendChild(el("h3", { text: why.length ? "House sheet · adjusted for this coffee" : "House sheet · Has Garanti washed" }));
+    c.appendChild(el("div", { class: "hint", text: "Preheat " + sheet.preheat_c + " °C " + sheet.preheat_min.join("–") + " min · drum " + sheet.drum_speed + " · " + sheet.charge_rule + ". Times (~) are worked out from this plan: ESTIMATE until a real batch log replaces them." }));
+    c.appendChild(el("div", { class: "tw" }, [el("table", {}, [
+      el("thead", {}, [el("tr", {}, ["Time", "Bean", "Event", "Heat", "Air"].map(function (h) { return el("th", { text: h }); }))]),
+      el("tbody", {}, rows)])]));
+
+    // differences from the sheet
+    var diffs = why.length ? why.concat(["* = changed from your sheet. ESTIMATE until your batch logs replace it."]) : ["Knob and air: your washed sheet unchanged (washed, average density)."];
+    var sheetCharge = sheet.steps[0].bt_c, sheetEnd = sheet.steps[sheet.steps.length - 1].bt_c;
+    if (p.charge_c != null) {
+      var dc = Math.round(p.charge_c - sheetCharge);
+      diffs.push(dc === 0 ? "Charge: same as the sheet, " + sheetCharge + " °C."
+        : "Charge: " + Math.round(p.charge_c) + " °C, " + (dc > 0 ? "+" : "") + dc + " °C vs the sheet's " + sheetCharge + " °C" +
+          (p.density_band && p.density_band !== "average" ? " (" + p.density_band + " density)" : "") + ".");
+    }
+    if (proc !== "washed" && !shift) diffs.push("Process: the sheet is for WASHED. " + labelOf(PROCS, state.proc) + " coffee: charge already adjusted above; start the heat cuts one row earlier and watch for an early, soft first crack.");
+    var dd = Math.round(t.drop_c - sheetEnd);
+    diffs.push(dd === 0 ? "Drop: " + sheetEnd + " °C, the sheet's last row." :
+      "Drop: " + Math.round(t.drop_c) + " °C (" + (dd > 0 ? "+" : "") + dd + " °C vs the sheet's " + sheetEnd + " °C row)" +
+      (dd > 0 ? ": hold knob 0.5 past 220 °C." : ": drop before the sheet's last row."));
+    diffs.push("First crack ~" + t.first_crack + ", drop at " + t.total + " (house target 14:00).");
+    if (p.blend) diffs.push("Blend: densities averaged; if the origins are far apart the app tells you to roast them separately.");
+    c.appendChild(el("div", { class: "tip", style: "margin-top:10px" }, [el("b", { text: "This coffee vs the house sheet" }),
+      el("ul", {}, diffs.map(function (x) { return el("li", { text: x }); }))]));
+  }
+
   function tile(k, v, s, main) {
     return el("div", { class: "tile" + (main ? " main" : "") }, [el("div", { class: "k", text: k }), el("div", { class: "v", text: v }), el("div", { class: "s", text: s })]);
   }
@@ -499,22 +614,110 @@
   });
 
   // ---------------- settings ----------------
+  // ---------------- knob -> gauge (kPa) ----------------
+  // Knob numbers on the house sheet; the owner reads the gauge at each one.
+  var sheet = null;
+  var KNOBS_DEFAULT = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10];
+  function knobList() {
+    var ks = KNOBS_DEFAULT.slice();
+    if (sheet) sheet.steps.forEach(function (st) { if (ks.indexOf(st.heat) < 0) ks.push(st.heat); });
+    return ks.sort(function (a, b) { return a - b; });
+  }
+  // Exact reading if the owner entered this knob; else straight-line between the two nearest readings
+  // either side (marked approx). Outside the readings: no number (never guess beyond what was measured).
+  function knobKpa(k) {
+    var t = settings.knobKpa || {};
+    if (t[k] != null) return { v: t[k], exact: true };
+    var pts = Object.keys(t).map(Number).sort(function (a, b) { return a - b; });
+    var lo = null, hi = null;
+    pts.forEach(function (x) { if (x < k) lo = x; if (x > k && hi == null) hi = x; });
+    if (lo == null || hi == null) return null;
+    return { v: t[lo] + (t[hi] - t[lo]) * (k - lo) / (hi - lo), exact: false };
+  }
+  function drawKnobInputs() {
+    var box = $("s_knobs"); box.innerHTML = "";
+    // HSR 5 gauge read supply (33 mbar at every knob, tested 3 Dec). Box stays one tap away for when the
+    // roaster is changed (e.g. a gauge fitted after the knob's valve).
+    if ((settings.machine || "has_garanti_5kg_gas") === "has_garanti_5kg_gas" && !settings.gaugeMoves) {
+      var open = el("button", { type: "button", class: "link", text: "My gauge now moves with the knob: enter readings" });
+      open.onclick = function () { settings.gaugeMoves = true; store.set("rq_settings", settings); drawKnobInputs(); };
+      box.appendChild(el("div", { class: "hint", text: "Has Garanti HSR 5: the gauge sits on the gas supply and reads 33 mbar at every knob (tested 3 Dec), so the knob numbers on your house sheet are the reference. If you change the roaster later (e.g. fit a gauge after the knob), open this box." }));
+      box.appendChild(open);
+      return;
+    }
+    var t = settings.knobKpa || {};
+    var grid = el("div", { class: "row2" });
+    knobList().forEach(function (k) {
+      var inp = el("input", { type: "number", step: "0.01", inputmode: "decimal", "data-knob": String(k), placeholder: settings.gasUnit || "mbar" });
+      if (t[k] != null) inp.value = t[k];
+      grid.appendChild(el("div", {}, [el("label", { text: "Knob " + k }), inp]));
+    });
+    box.appendChild(grid);
+  }
+  function drawSheet() {
+    var box = $("sheetbox"); box.innerHTML = "";
+    if (!sheet) { box.appendChild(el("div", { class: "hint", text: "No house sheet for this roaster." })); return; }
+    box.appendChild(el("h2", { text: "Has Garanti · Washed · house sheet" }));
+    box.appendChild(el("div", { class: "tip" }, [el("ul", {}, [
+      el("li", { text: "Preheat " + sheet.preheat_c + " °C for " + sheet.preheat_min.join("–") + " min" }),
+      el("li", { text: "Drum speed " + sheet.drum_speed }),
+      el("li", { text: sheet.charge_rule })
+    ])]));
+    var any = Object.keys(settings.knobKpa || {}).length > 0;
+    var rows = sheet.steps.map(function (st) {
+      var g = knobKpa(st.heat);
+      var u = settings.gasUnit || "mbar";
+      var gtxt = g ? (g.exact ? "" : "≈ ") + g.v.toFixed(u === "mbar" ? 0 : 2) + " " + u : "—";
+      var key = /charge|yellow|crack/i.test(st.event);
+      return el("tr", { class: key ? "key" : "" }, [
+        el("td", { class: "n", text: st.bt_c + " °C" }),
+        el("td", { text: st.event || "" }),
+        el("td", { class: "t", text: String(st.air) }),
+        el("td", { class: "t", text: String(st.heat) }),
+        el("td", { class: "t", text: gtxt })
+      ]);
+    });
+    box.appendChild(el("div", { class: "tw" }, [el("table", {}, [
+      el("thead", {}, [el("tr", {}, ["Bean temp", "Event", "Air", "Heat knob", "Gas gauge"].map(function (h) { return el("th", { text: h }); }))]),
+      el("tbody", {}, rows)
+    ])]));
+    box.appendChild(el("div", { class: "hint", text: any
+      ? "Gas gauge: plain number = your own reading at that knob; ≈ = worked out between two of your readings; — = read the gauge at that knob in My roaster."
+      : "Enter your gauge readings in My roaster to see the gas pressure for every knob step." }));
+    box.appendChild(el("div", { class: "hint", text: "Drop at 220 °C = house medium. Starting profile only; the cup decides." }));
+  }
+
   function loadSettings() {
     $("s_charge").value = settings.charge || "";
     $("s_pmax").value = settings.pmax || "";
+    $("s_unit").value = settings.gasUnit || "mbar";
+    drawKnobInputs();
   }
   $("s_save").onclick = function () {
     var c = parseFloat($("s_charge").value), pm = parseFloat($("s_pmax").value);
     settings.charge = c >= 100 && c <= 300 ? c : null;
     settings.pmax = pm > 0 ? pm : null;
     settings.machine = $("s_machine").value || "has_garanti_5kg_gas";
+    var kt = {};
+    [].forEach.call(document.querySelectorAll("#s_knobs input"), function (inp) {
+      var v = parseFloat(inp.value);
+      if (v >= 0 && v < 1000) kt[parseFloat(inp.getAttribute("data-knob"))] = v;
+    });
+    settings.knobKpa = kt;
+    settings.gasUnit = $("s_unit").value || "mbar";
     store.set("rq_settings", settings);
+    drawSheet();
     $("s_msg").textContent = "Saved ✓";
   };
   fetch("api/machines").then(function (r) { return r.json(); }).then(function (list) {
     list.forEach(function (m) { $("s_machine").appendChild(el("option", { value: m.id, text: m.name })); });
     $("s_machine").value = settings.machine || "has_garanti_5kg_gas";
   });
+
+  fetch("api/house_sheet?machine=" + encodeURIComponent(settings.machine || "has_garanti_5kg_gas"))
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (j) { sheet = j && j.steps ? j : null; drawSheet(); drawKnobInputs(); })
+    .catch(function () { drawSheet(); });
 
   drawChips();
   fillRegion(regionById[state.region] || REGIONS[3]);

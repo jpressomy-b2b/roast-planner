@@ -445,11 +445,17 @@ def plan(bean, machine):
                     "HOUSE"))
     fc_time = total * (1 - dtr / 100.0)
     dev_time = total - fc_time
-    yellow_frac = 0.45
+    # Yellowing share of the roast. Generic 45 %; a machine file may carry its own measured share
+    # (house_yellow_frac, from the owner's Artisan logs). Dense beans 5 points earlier, soft/wet 5 later.
+    base_yf = machine.get("house_yellow_frac") or 0.45
+    yellow_frac = base_yf
     if band == "high":
-        yellow_frac = 0.40
+        yellow_frac = base_yf - 0.05
     if band == "low" or (mc is not None and mc >= 12):
-        yellow_frac = 0.50
+        yellow_frac = base_yf + 0.05
+    if machine.get("house_yellow_frac"):
+        why.append(("TIME", "Yellowing at %.0f %% of the roast = this roaster's own logs. %s"
+                    % (base_yf * 100, machine.get("_house_yellow_note") or ""), "HOUSE"))
     yellow_time = total * yellow_frac
     why.append(("TIME", "Total %s (%s target), yellowing ~%s (%.0f %% of roast), FC ~%s, development %s."
                 % (mmss(total), use, mmss(yellow_time), yellow_frac * 100, mmss(fc_time), mmss(dev_time)),
