@@ -116,16 +116,30 @@
 <!-- ================= PLAN ================= -->
 <section id="tab-plan">
   <div class="card">
-    <div class="q">1 · Where is the coffee from?</div>
-    <div class="chips" id="regions"></div>
+    <div class="q">1 · One origin or a blend?</div>
+    <div class="chips" id="kind">
+      <button type="button" data-v="single" class="chip on">Single origin</button>
+      <button type="button" data-v="blend" class="chip">Blend (2 or more origins)</button>
+    </div>
 
-    <div class="q">2 · Process</div>
+    <div id="singlebox">
+      <div class="q">2 · Where is the coffee from?</div>
+      <div class="chips" id="regions"></div>
+    </div>
+    <div id="blendbox" class="hidden">
+      <div class="q">2 · Which origins, and how much of each?</div>
+      <div class="hint">Density is pre-filled with a typical value; replace it if you measured.</div>
+      <div id="blendrows"></div>
+      <button class="link" id="blendadd" type="button" style="margin-top:8px">+ add origin</button>
+    </div>
+
+    <div class="q">3 · Process <span class="hint" id="prochint" style="display:none">(of the main origin)</span></div>
     <div class="chips" id="procs"></div>
 
-    <div class="q">3 · Roast level</div>
+    <div class="q">4 · Roast level</div>
     <div class="chips" id="levels"></div>
 
-    <div class="q">4 · For</div>
+    <div class="q">5 · For</div>
     <div class="chips" id="uses"></div>
 
     <details style="margin-top:14px" id="moredet">
@@ -140,13 +154,6 @@
         <div><label for="batch">Batch (kg)</label><input id="batch" type="number" step="0.1" inputmode="decimal" value="4"></div>
       </div>
     </details>
-
-    <div style="margin-top:14px"><button class="link" id="blendbtn" type="button">+ This is a blend (2 or more origins)</button></div>
-    <div id="blendbox" class="hidden">
-      <div class="hint">Add every origin in the blend with its share of the batch. Density is pre-filled with a typical value; replace it if you measured.</div>
-      <div id="blendrows"></div>
-      <button class="link" id="blendadd" type="button" style="margin-top:8px">+ add origin</button>
-    </div>
 
     <button class="go" id="go" type="button">Show me the profile</button>
   </div>
@@ -295,12 +302,17 @@
     });
     return out;
   }
-  $("blendbtn").onclick = function () {
-    var box = $("blendbox"), on = box.classList.contains("hidden");
-    box.classList.toggle("hidden", !on);
-    $("blendbtn").textContent = on ? "– Not a blend" : "+ This is a blend (2 or more origins)";
-    if (on && !$("blendrows").children.length) { blendRow({ region: "brazil", pct: 60 }); blendRow({ region: "ethiopia", pct: 40 }); }
-  };
+  // Step 1: single origin or blend. Blend swaps the origin chips for the blend rows in the same place.
+  Array.prototype.forEach.call($("kind").children, function (b) {
+    b.onclick = function () {
+      var blend = b.getAttribute("data-v") === "blend";
+      Array.prototype.forEach.call($("kind").children, function (x) { x.classList.toggle("on", x === b); });
+      $("singlebox").classList.toggle("hidden", blend);
+      $("blendbox").classList.toggle("hidden", !blend);
+      $("prochint").style.display = blend ? "" : "none";
+      if (blend && !$("blendrows").children.length) { blendRow({ region: "brazil", pct: 60 }); blendRow({ region: "ethiopia", pct: 40 }); }
+    };
+  });
   $("blendadd").onclick = function () { if ($("blendrows").children.length < 6) blendRow(); };
 
   // ---------------- tabs ----------------
