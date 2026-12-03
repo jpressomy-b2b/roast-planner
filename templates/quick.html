@@ -41,7 +41,8 @@
   input, select { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 9px; font: inherit; background: var(--white); }
   input:focus, select:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .row3 { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; align-items: end; }
+  .row3 { display: grid; grid-template-columns: 1.5fr 1.4fr 1fr 1fr auto; gap: 8px; align-items: end; }
+  @media (max-width: 560px) { .row3 { grid-template-columns: 1fr 1fr; } }
   .row2 > div, .row3 > div { min-width: 0; }
   .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
   button { font: inherit; font-weight: 600; cursor: pointer; }
@@ -125,21 +126,20 @@
     <div id="singlebox">
       <div class="q">2 · Where is the coffee from?</div>
       <div class="chips" id="regions"></div>
+      <div class="q">3 · Process</div>
+      <div class="chips" id="procs"></div>
     </div>
     <div id="blendbox" class="hidden">
-      <div class="q">2 · Which origins, and how much of each?</div>
-      <div class="hint">Density is pre-filled with a typical value; replace it if you measured.</div>
+      <div class="q">2 · Which origins, their process, and how much of each?</div>
+      <div class="hint">Process and density are pre-filled with the typical value for the origin; change them to match your lots.</div>
       <div id="blendrows"></div>
       <button class="link" id="blendadd" type="button" style="margin-top:8px">+ add origin</button>
     </div>
 
-    <div class="q">3 · Process <span class="hint" id="prochint" style="display:none">(of the main origin)</span></div>
-    <div class="chips" id="procs"></div>
-
-    <div class="q">4 · Roast level</div>
+    <div class="q"><span class="qn">4</span> · Roast level</div>
     <div class="chips" id="levels"></div>
 
-    <div class="q">5 · For</div>
+    <div class="q"><span class="qn">5</span> · For</div>
     <div class="chips" id="uses"></div>
 
     <details style="margin-top:14px" id="moredet">
@@ -279,12 +279,15 @@
     if (c.region) sel.value = c.region;
     var d = el("input", { type: "number", inputmode: "numeric", placeholder: "g/L" });
     var p = el("input", { type: "number", inputmode: "numeric", placeholder: "%" });
+    var pr = el("select", { class: "bproc" }, PROCS.map(function (x) { return el("option", { value: x[0], text: x[1] }); }));
     d.value = c.density || (regionById[sel.value] || {}).dens || "";
+    pr.value = c.proc || (regionById[sel.value] || {}).proc || "washed";
     p.value = c.pct || "";
-    sel.onchange = function () { d.value = regionById[sel.value].dens; };
+    sel.onchange = function () { d.value = regionById[sel.value].dens; pr.value = regionById[sel.value].proc || "washed"; };
     var x = el("button", { type: "button", class: "x", text: "✕" });
     var row = el("div", { class: "row3" }, [
       el("div", {}, [el("label", { text: "Origin" }), sel]),
+      el("div", {}, [el("label", { text: "Process" }), pr]),
       el("div", {}, [el("label", { text: "Density" }), d]),
       el("div", {}, [el("label", { text: "% of batch" }), p]),
       el("div", {}, [x])
@@ -296,9 +299,9 @@
     if ($("blendbox").classList.contains("hidden")) return [];
     var out = [];
     Array.prototype.forEach.call($("blendrows").children, function (row) {
-      var s = row.querySelector("select"), ins = row.querySelectorAll("input");
+      var s = row.querySelector("select"), pr = row.querySelector(".bproc"), ins = row.querySelectorAll("input");
       var d = parseFloat(ins[0].value), p = parseFloat(ins[1].value);
-      if (d && p) out.push({ region: s.value, name: regionById[s.value].name, density: d, pct: p });
+      if (d && p) out.push({ region: s.value, name: regionById[s.value].name, proc: pr.value, density: d, pct: p });
     });
     return out;
   }
@@ -309,7 +312,8 @@
       Array.prototype.forEach.call($("kind").children, function (x) { x.classList.toggle("on", x === b); });
       $("singlebox").classList.toggle("hidden", blend);
       $("blendbox").classList.toggle("hidden", !blend);
-      $("prochint").style.display = blend ? "" : "none";
+      var n = blend ? 3 : 4;   // the single-origin box has 2 questions (origin + process), the blend box 1
+      Array.prototype.forEach.call(document.querySelectorAll(".qn"), function (q) { q.textContent = n++; });
       if (blend && !$("blendrows").children.length) { blendRow({ region: "brazil", pct: 60 }); blendRow({ region: "ethiopia", pct: 40 }); }
     };
   });
@@ -375,18 +379,21 @@
     var blend = readBlend();
     var bean = baseBean();
     var jobs = [];
-    var spread = 0;
+    var spread = 0, procs = [], separate = false;
     if (blend.length >= 2) {
       var ds = blend.map(function (c) { return c.density; });
       spread = Math.max.apply(null, ds) - Math.min.apply(null, ds);
+      blend.forEach(function (c) { if (procs.indexOf(c.proc) < 0) procs.push(c.proc); });
+      separate = spread >= 30 || procs.length > 1;   // method: post-blend when density OR process differs
+      var main = blend.slice().sort(function (a, b) { return b.pct - a.pct; })[0];
+      bean.process = main.proc;                      // the together-plan follows the biggest share
       bean.components = blend.map(function (c) { return { name: c.name, density: c.density, pct: c.pct }; });
       bean.origin = blend.map(function (c) { return c.name; }).join(" + ");
       delete bean.density; delete bean.altitude;
       jobs.push(callPlan(bean));
-      if (spread >= 30) {
+      if (separate) {
         blend.forEach(function (c) {
-          var r = regionById[c.region];
-          jobs.push(callPlan({ origin: c.name, process: r.proc, level: state.level, use: state.use, density: c.density,
+          jobs.push(callPlan({ origin: c.name, process: c.proc, level: state.level, use: state.use, density: c.density,
             density_method: "sinar", batch_kg: bean.batch_kg, base_charge_c: bean.base_charge_c }));
         });
       }
@@ -396,12 +403,16 @@
     store.set("rq_state", state);
     Promise.all(jobs).then(function (res) {
       out.innerHTML = "";
-      if (blend.length >= 2 && spread >= 30) {
+      if (blend.length >= 2 && separate) {
+        var why = [];
+        if (spread >= 30) why.push("These origins are " + Math.round(spread) + " g/L apart");
+        if (procs.length > 1) why.push("they are different processes (" + procs.map(function (x) { return labelOf(PROCS, x); }).join(" + ") + ")");
+        var whyText = why.join(" and ");
         out.appendChild(el("div", { class: "bad" }, [
-          el("b", { text: "These origins are " + Math.round(spread) + " g/L apart. Roast them SEPARATELY, then blend." }),
-          el("div", { style: "margin-top:6px;font-size:14px", text: "Together, the soft bean runs darker than the dense one: that is where oil, tipping and bitterness come from. Below: one profile per origin, then the 'must roast together' version." })
+          el("b", { text: whyText.charAt(0).toUpperCase() + whyText.slice(1) + ". Roast them SEPARATELY, then blend." }),
+          el("div", { style: "margin-top:6px;font-size:14px", text: (procs.length > 1 ? "A natural or honey colours and cracks earlier than a washed coffee; " : "") + "together, the faster bean runs darker than the other: that is where oil, tipping and bitterness come from. Below: one profile per origin, then the 'must roast together' version (it follows the biggest share, " + labelOf(PROCS, bean.process) + ")." })
         ]));
-        res.slice(1).forEach(function (p, i) { out.appendChild(card(p, blend[i].name + " (" + blend[i].pct + " % of blend, roast alone)", null)); });
+        res.slice(1).forEach(function (p, i) { out.appendChild(card(p, blend[i].name + " · " + labelOf(PROCS, blend[i].proc) + " (" + blend[i].pct + " % of blend, roast alone)", null)); });
         out.appendChild(card(res[0], "If you must roast them together", [
           "Drop 2 °C lower than shown (protects the soft bean).",
           "Last gas cut 75 s before first crack, not 60 s.",
@@ -409,7 +420,7 @@
           "Pick out broken beans and small screens from the soft origin."
         ]));
       } else {
-        out.appendChild(card(res[0], (bean.origin || "Coffee") + " · " + labelOf(PROCS, state.proc), null));
+        out.appendChild(card(res[0], (bean.origin || "Coffee") + " · " + labelOf(PROCS, bean.process), null));
       }
       out.scrollIntoView({ behavior: "smooth" });
     }).catch(function (e) {
@@ -544,7 +555,7 @@
         : "Charge: " + Math.round(p.charge_c) + " °C, " + (dc > 0 ? "+" : "") + dc + " °C vs the sheet's " + sheetCharge + " °C" +
           (p.density_band && p.density_band !== "average" ? " (" + p.density_band + " density)" : "") + ".");
     }
-    if (proc !== "washed" && !shiftC) diffs.push("Process: the sheet is for WASHED. " + labelOf(PROCS, state.proc) + " coffee: charge already adjusted above; start the heat cuts about 10 °C earlier and watch for an early, soft first crack.");
+    if (proc !== "washed" && !shiftC) diffs.push("Process: the sheet is for WASHED. " + labelOf(PROCS, proc) + " coffee: charge already adjusted above; start the heat cuts about 10 °C earlier and watch for an early, soft first crack.");
     var dd = Math.round(t.drop_c - sheetEnd);
     diffs.push(dd === 0 ? "Drop: " + sheetEnd + " °C, the sheet's last row." :
       "Drop: " + Math.round(t.drop_c) + " °C (" + (dd > 0 ? "+" : "") + dd + " °C vs the sheet's " + sheetEnd + " °C row)" +
