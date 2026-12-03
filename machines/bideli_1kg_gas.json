@@ -12,15 +12,15 @@
     "unit": "kPa",
     "p_max": null,
     "p_min_flame": null,
-    "owner_start_kpa": 1.0,
-    "_owner_panel": "Jason 3 Dec 2026: LEIERDA capsule pressure gauge 0-6 kPa (0-600 mmAq) above an OPEN/CLOSE gas valve = burner pressure after the valve. Heat starts at 1.0 or 0.9 kPa. The Roast Guide fits the plan so its strongest step = his start pressure (FITTED, not measured); lowest stable flame not measured yet."
+    "owner_start_kpa": 1.3,
+    "_owner_panel": "Jason 3 Dec 2026: LEIERDA capsule pressure gauge 0-6 kPa (0-600 mmAq) above an OPEN/CLOSE gas valve = burner pressure after the valve. Heat: 0.2 kPa at charge, 1.3 at turning point, then down ~0.1 every 10 C to 0.5 at 210 C (his sheet); he also said he starts at 1.0 or 0.9. The Roast Guide fits the plan so its strongest step = his start pressure (FITTED, not measured); lowest stable flame not measured yet."
   },
   "air": {
     "type": "scale",
-    "min": null,
-    "max": null,
-    "step": null,
-    "_note": "'Manual hot air adjustment' only - scale/positions UNKNOWN. Cooling + smoke extraction are independent (separate cooling fan) per Bideli page."
+    "min": 1,
+    "max": 10,
+    "step": 0.5,
+    "_note": "Air flow 1-10 (Jason's Bideli sheet, 3 Dec 2026)."
   },
   "_source": "Batch 200-1300 g, double-wall SS drum, LPG/NG/electric, half hot-air half direct fire, 10-15 min, Wi-Fi Artisan option: https://www.bidelicoffeeroaster.com/bideli-1kg-electric-gas-coffee-roaster/coffee-bean-roasting-machine-for-coffee-shop . Gas gauge mention: https://zhuanlan.zhihu.com/p/389391035 (snippet). Gas knob/LPG use: https://manuals.plus/m/6611aee24d61b9841e170e9580c447841653602f60df1141e1aa4e83de91691d (2 kg manual, snippet). Burner kW: not published (page's 0.31 kW is electrical load). Full notes: ../04_machines_bideli_hasgaranti_dongyi.md",
   "_note": "No published gas-1kg charge temp, FC temp or curve found. Electric 1 kg reviewer scorched a 400 g batch charging at 204 C (400 F) - weak evidence, different heat source (https://buenavita.com/first-impressions-bideli-1-kg-electric/). Thermocouple type/position UNKNOWN; Fuji controllers show BT + air temp. fc_c 200 is the tool default placeholder - measure BT at audible FC.",
@@ -74,5 +74,85 @@
       "drop": "8:06 at 217 C",
       "dtr_pct": 19.1
     }
+  },
+  "house_profile_washed": {
+    "label": "HOUSE (Jason's Bideli sheet 'Brazil+Colombia Blend', screenshot 2026-12-03)",
+    "title": "Bideli · Brazil + Colombia blend · house sheet",
+    "heat_kind": "kPa",
+    "heat_unit": "kPa on the burner gauge",
+    "heat_step": 0.1,
+    "heat_min": 0.2,
+    "base_process": "natural",
+    "base_band": "low",
+    "charge_is_base": false,
+    "_base_note": "The sheet is for a soft Brazil-led blend (charge 180 C 'to protect soft bean structure'). Other coffees are adjusted FROM it: washed / denser beans cut later, and charge comes from the planner (Bideli base 195 C, Jason charges 190-200).",
+    "_note": "205 C row was blank on his sheet: carried over from 190 C (0.6 kPa, air 8). TP row has no bean temp on the sheet (time 0:45); 70 C = his logs' turning point at 0.6 kg.",
+    "steps": [
+      {
+        "bt_c": 180,
+        "event": "Charge",
+        "air": 5,
+        "heat": 0.2,
+        "note": "Lower charge to protect soft bean structure."
+      },
+      {
+        "bt_c": 70,
+        "event": "Turning point (~0:45)",
+        "air": 4,
+        "heat": 1.3,
+        "note": "Moderate drive; Brazil doesn't need max heat."
+      },
+      {
+        "bt_c": 140,
+        "event": "",
+        "air": 5,
+        "heat": 1.2
+      },
+      {
+        "bt_c": 150,
+        "event": "Yellow",
+        "air": 6,
+        "heat": 1.1,
+        "note": "Focus on sweetness during Maillard."
+      },
+      {
+        "bt_c": 160,
+        "event": "",
+        "air": 6,
+        "heat": 0.9
+      },
+      {
+        "bt_c": 170,
+        "event": "",
+        "air": 7,
+        "heat": 0.8,
+        "note": "Focus on RoR smooth decline."
+      },
+      {
+        "bt_c": 180,
+        "event": "",
+        "air": 7,
+        "heat": 0.7
+      },
+      {
+        "bt_c": 190,
+        "event": "First crack (FC)",
+        "air": 8,
+        "heat": 0.6,
+        "note": "Clean pop; maintain steady decline."
+      },
+      {
+        "bt_c": 205,
+        "event": "",
+        "air": 8,
+        "heat": 0.6
+      },
+      {
+        "bt_c": 210,
+        "event": "",
+        "air": 8.5,
+        "heat": 0.5
+      }
+    ]
   }
 }

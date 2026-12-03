@@ -364,7 +364,7 @@
     if (num("moisture") != null) b.moisture = num("moisture");
     b.batch_kg = num("batch") || (isBideli() ? 0.6 : 4);
     if (usualCharge()) b.base_charge_c = usualCharge();
-    else if (houseKnobMode()) b.base_charge_c = sheet.steps[0].bt_c;
+    else if (houseKnobMode() && sheet.charge_is_base) b.base_charge_c = sheet.steps[0].bt_c;
     return b;
   }
   function callPlan(bean) {
@@ -385,7 +385,10 @@
   function bideliStart() { return (settings.startKpa || {}).bideli_1kg_gas || 1.0; }
   // Usual charge is kept PER roaster (the HSR's 205 °C must never land on the Bideli).
   function usualCharge() { return (settings.chargeBy || {})[curMachine()] || null; }
-  function houseKnobMode() { return !!sheet && (settings.machine || "has_garanti_5kg_gas") === "has_garanti_5kg_gas"; }
+  function houseKnobMode() { return !!sheet; }
+  function sheetKpa() { return !!sheet && sheet.heat_kind === "kPa"; }
+  // Heat cell text: kPa sheet (Bideli) -> "0.80 kPa"; knob sheet (HSR) -> "knob 3 · 33 mbar".
+  function heatLabel(h) { return sheetKpa() ? h.toFixed(2) + " kPa" : knobWithGauge(h); }
   function topKnob() { return Math.max.apply(null, sheet.steps.map(function (x) { return x.heat; })); }
   function knobWithGauge(k) {
     var g = knobKpa(k), u = settings.gasUnit || "mbar";
@@ -395,6 +398,11 @@
     var m = /([0-9.]+)\s*x\s*Pmax/.exec(native || "");
     if (!m) return native === "-" ? "off" : native;
     var f = parseFloat(m[1]);
+    if (sheetKpa()) {
+      // kPa sheet: the plan's strongest step = the sheet's top pressure; pressure ~ power squared (FITTED).
+      var kp = topKnob() * Math.pow(Math.sqrt(f) / gasMaxE, 2);
+      return (Math.max(sheet.heat_min || 0.1, Math.round(kp / 0.05) * 0.05)).toFixed(2) + " kPa";
+    }
     if (houseKnobMode()) {
       var k = Math.round(Math.sqrt(f) / gasMaxE * topKnob() / 0.5) * 0.5;
       return knobWithGauge(Math.max(0.5, k));
@@ -516,7 +524,7 @@
         .concat([el("th", { class: "po", text: "Actual" })]))]), tb])]);
     if (house) {
       c.appendChild(el("details", { style: "margin-top:12px" }, [
-        el("summary", { text: "App's own step plan (timing method, knob fitted to the house sheet)" }),
+        el("summary", { text: "App's own step plan (timing method, " + (sheetKpa() ? "kPa" : "knob") + " fitted to the house sheet)" }),
         el("div", { class: "hint", text: "Knob numbers here are scaled so the app's strongest step = your sheet's " + topKnob() + ". FITTED, not measured on the machine." }),
         appTable]));
     } else {
@@ -542,7 +550,8 @@
   function houseSheetBlock(c, p) {
     var t = p.targets;
     var tpStep = p.steps.filter(function (s) { return /turning point/i.test(s.event); })[0];
-    var anchors = [[tpStep ? secs(tpStep.time) : 84, 80], [secs(t.yellowing), 150], [secs(t.first_crack), t.first_crack_c], [secs(t.total), t.drop_c]];
+    var tpRow = sheet.steps.filter(function (x) { return /turning/i.test(x.event); })[0];
+    var anchors = [[tpStep ? secs(tpStep.time) : 84, tpRow ? tpRow.bt_c : 80], [secs(t.yellowing), 150], [secs(t.first_crack), t.first_crack_c], [secs(t.total), t.drop_c]];
     function timeAt(bt) {
       for (var i = 0; i < anchors.length - 1; i++) {
         var a = anchors[i], b = anchors[i + 1];
@@ -553,22 +562,33 @@
     // ---- adjust the washed sheet for THIS coffee (DERIVED from the roast-profile rules; real batch logs replace it)
     var proc = (p.bean && p.bean.process) || state.proc, band = p.density_band || "average";
     // Cuts move EARLIER by bean temperature: each row takes the knob the sheet gives shiftC °C hotter.
-    var shiftC = 0, airAdd = 0, fcDrop = 0, why = [];
-    if (proc === "natural" || proc === "honey") { shiftC += 10; why.push(labelOf(PROCS, proc) + ": heat cuts 10 °C earlier (sugars brown faster, crack comes on sooner)."); }
-    if (proc === "anaerobic") { shiftC += 20; why.push("Anaerobic: heat cuts 20 °C earlier (early colour change, short development)."); }
-    if (band === "low") { shiftC += 5; airAdd = 0.5; why.push("Low density: cuts 5 °C earlier again, air +0.5 from yellow (soft beans take heat fast and smoke more)."); }
-    if (band === "high") { fcDrop = 0.5; why.push("Dense: same early heat, knob 0.5 lower from first crack (dense beans race after the crack)."); }
-    if (shiftC > 20) shiftC = 20;
+    // Relative to what the sheet was written for (HSR: washed, average; Bideli: soft Brazil-led blend = natural, low).
+    var OFF = { natural: 10, honey: 10, anaerobic: 20 };
+    var baseProc = sheet.base_process || "washed", baseBand = sheet.base_band || "average";
+    var off = function (pr, bd) { return (OFF[pr] || 0) + (bd === "low" ? 5 : 0); };
+    var shiftC = Math.max(-20, Math.min(20, off(proc, band) - off(baseProc, baseBand)));
+    var airAdd = (band === "low" ? 0.5 : 0) - (baseBand === "low" ? 0.5 : 0);
+    var hStep = sheet.heat_step || 0.5, hMin = sheet.heat_min || 0.5;
+    var fcDrop = band === "high" && baseBand !== "high" ? hStep : 0;
+    var why = [];
+    var sheetFor = labelOf(PROCS, baseProc) + (baseBand === "low" ? ", soft beans" : "");
+    var thisIs = labelOf(PROCS, proc) + (band === "low" ? ", soft" : band === "high" ? ", dense" : "");
+    if (shiftC > 0) why.push("Sheet is for " + sheetFor + "; this coffee is " + thisIs + ": heat cuts " + shiftC + " °C EARLIER (browns and cracks sooner).");
+    if (shiftC < 0) why.push("Sheet is for " + sheetFor + "; this coffee is " + thisIs + ": heat cuts " + (-shiftC) + " °C LATER (holds heat longer before it browns and cracks).");
+    if (airAdd > 0) why.push("Air +" + airAdd + " from yellow (soft beans take heat fast and smoke more).");
+    if (airAdd < 0) why.push("Air " + airAdd + " from yellow (denser than the sheet's soft beans).");
+    if (fcDrop) why.push("Dense: heat " + fcDrop + (sheetKpa() ? " kPa" : "") + " lower from first crack (dense beans race after the crack).");
     var body = sheet.steps.slice(1).sort(function (a, b) { return a.bt_c - b.bt_c; });
     function knobAt(bt) { var h = body[0].heat; body.forEach(function (r) { if (r.bt_c <= bt) h = r.heat; }); return h; }
     var n = sheet.steps.length;
     var yi = sheet.steps.findIndex(function (x) { return /yellow/i.test(x.event); });
-    var fi = sheet.steps.findIndex(function (x) { return /crack/i.test(x.event); });
+    var fi = sheet.steps.findIndex(function (x) { return /crack|\bFC\b/i.test(x.event); });
     var adj = sheet.steps.map(function (st, i) {
       var h = i === 0 ? st.heat : knobAt(st.bt_c + shiftC);
-      if (fcDrop && fi >= 0 && i >= fi) h = Math.max(0.5, h - fcDrop);
+      if (fcDrop && fi >= 0 && i >= fi) h = Math.max(hMin, Math.round((h - fcDrop) * 100) / 100);
       var a = st.air + (airAdd && yi >= 0 && i >= yi ? airAdd : 0);
-      return { heat: h, air: Math.min(10, a), hc: h !== st.heat, ac: a !== st.air };
+      a = Math.max(1, Math.min(10, a));
+      return { heat: h, air: a, hc: h !== st.heat, ac: a !== st.air };
     });
     var first = true;
     var rows = sheet.steps.map(function (st, i) {
@@ -581,20 +601,20 @@
         el("td", { class: "n", text: (isCharge && p.charge_c != null ? Math.round(p.charge_c) : st.bt_c) + " °C" }),
         el("td", { text: isCharge && p.charge_c != null && Math.round(p.charge_c) !== st.bt_c
           ? "Charge (sheet " + st.bt_c + " °C, adjusted for this coffee)" : (st.event || "") }),
-        el("td", { class: "n" + (adj[i].hc ? " chg" : ""), title: adj[i].hc ? "sheet: knob " + st.heat : "", text: knobWithGauge(adj[i].heat) }),
+        el("td", { class: "n" + (adj[i].hc ? " chg" : ""), title: adj[i].hc ? "sheet: " + st.heat : "", text: heatLabel(adj[i].heat) }),
         el("td", { class: "n" + (adj[i].ac ? " chg" : ""), title: adj[i].ac ? "sheet: " + st.air : "", text: String(adj[i].air) }),
         el("td", { class: "po" })
       ]);
     });
-    c.appendChild(el("h3", { text: why.length ? "House sheet · adjusted for this coffee" : "House sheet · Has Garanti washed" }));
-    c.appendChild(el("div", { class: "hint", text: "Preheat " + sheet.preheat_c + " °C " + sheet.preheat_min.join("–") + " min · drum " + sheet.drum_speed + " · " + sheet.charge_rule + ". Times (~) are worked out from this plan: ESTIMATE until a real batch log replaces them." }));
+    c.appendChild(el("h3", { text: why.length ? "House sheet · adjusted for this coffee" : (sheet.title || "House sheet") }));
+    c.appendChild(el("div", { class: "hint", text: (sheet.preheat_c ? "Preheat " + sheet.preheat_c + " °C " + sheet.preheat_min.join("–") + " min · drum " + sheet.drum_speed + " · " + sheet.charge_rule + ". " : "") + "Times (~) are worked out from this plan: ESTIMATE until a real batch log replaces them." }));
     c.appendChild(el("div", { class: "tw" }, [el("table", {}, [
       el("thead", {}, [el("tr", {}, ["Time", "Bean", "Event", "Heat", "Air"].map(function (h) { return el("th", { text: h }); })
         .concat([el("th", { class: "po", text: "Actual" })]))]),
       el("tbody", {}, rows)])]));
 
     // differences from the sheet
-    var diffs = why.length ? why.concat(["* = changed from your sheet. ESTIMATE until your batch logs replace it."]) : ["Knob and air: your washed sheet unchanged (washed, average density)."];
+    var diffs = why.length ? why.concat(["* = changed from your sheet. ESTIMATE until your batch logs replace it."]) : ["Heat and air: your sheet unchanged (this coffee matches what the sheet is for)."];
     var sheetCharge = sheet.steps[0].bt_c, sheetEnd = sheet.steps[sheet.steps.length - 1].bt_c;
     if (p.charge_c != null) {
       var dc = Math.round(p.charge_c - sheetCharge);
@@ -602,12 +622,12 @@
         : "Charge: " + Math.round(p.charge_c) + " °C, " + (dc > 0 ? "+" : "") + dc + " °C vs the sheet's " + sheetCharge + " °C" +
           (p.density_band && p.density_band !== "average" ? " (" + p.density_band + " density)" : "") + ".");
     }
-    if (proc !== "washed" && !shiftC) diffs.push("Process: the sheet is for WASHED. " + labelOf(PROCS, proc) + " coffee: charge already adjusted above; start the heat cuts about 10 °C earlier and watch for an early, soft first crack.");
+    if (false) diffs.push("Process: the sheet is for WASHED. " + labelOf(PROCS, proc) + " coffee: charge already adjusted above; start the heat cuts about 10 °C earlier and watch for an early, soft first crack.");
     var dd = Math.round(t.drop_c - sheetEnd);
     diffs.push(dd === 0 ? "Drop: " + sheetEnd + " °C, the sheet's last row." :
       "Drop: " + Math.round(t.drop_c) + " °C (" + (dd > 0 ? "+" : "") + dd + " °C vs the sheet's " + sheetEnd + " °C row)" +
-      (dd > 0 ? ": hold knob 0.5 past 220 °C." : ": drop before the sheet's last row."));
-    diffs.push("First crack ~" + t.first_crack + ", drop at " + t.total + " (house target 14:00).");
+      (dd > 0 ? ": hold " + heatLabel(sheet.steps[sheet.steps.length - 1].heat) + " past " + sheetEnd + " °C." : ": drop before the sheet's last row."));
+    diffs.push("First crack ~" + t.first_crack + ", drop at " + t.total + (isBideli() ? " (your 0.6 kg Bideli logs)." : " (house target 14:00)."));
     if (p.blend) diffs.push("Blend: densities averaged; if the origins are far apart the app tells you to roast them separately.");
     c.appendChild(el("div", { class: "tip", style: "margin-top:10px" }, [el("b", { text: "This coffee vs the house sheet" }),
       el("ul", {}, diffs.map(function (x) { return el("li", { text: x }); }))]));
@@ -727,8 +747,8 @@
   function drawSheet() {
     var box = $("sheetbox"); box.innerHTML = "";
     if (!sheet) { box.appendChild(el("div", { class: "hint", text: "No house sheet for this roaster." })); return; }
-    box.appendChild(el("h2", { text: "Has Garanti · Washed · house sheet" }));
-    box.appendChild(el("div", { class: "tip" }, [el("ul", {}, [
+    box.appendChild(el("h2", { text: sheet.title || "House sheet" }));
+    if (sheet.preheat_c) box.appendChild(el("div", { class: "tip" }, [el("ul", {}, [
       el("li", { text: "Preheat " + sheet.preheat_c + " °C for " + sheet.preheat_min.join("–") + " min" }),
       el("li", { text: "Drum speed " + sheet.drum_speed }),
       el("li", { text: sheet.charge_rule })
@@ -743,18 +763,18 @@
         el("td", { class: "n", text: st.bt_c + " °C" }),
         el("td", { text: st.event || "" }),
         el("td", { class: "t", text: String(st.air) }),
-        el("td", { class: "t", text: String(st.heat) }),
-        el("td", { class: "t", text: gtxt })
+        el("td", { class: "t", text: sheetKpa() ? st.heat.toFixed(2) + " kPa" : String(st.heat) }),
+        el("td", { class: sheetKpa() ? "" : "t", text: sheetKpa() ? (st.note || "") : gtxt })
       ]);
     });
     box.appendChild(el("div", { class: "tw" }, [el("table", {}, [
-      el("thead", {}, [el("tr", {}, ["Bean temp", "Event", "Air", "Heat knob", "Gas gauge"].map(function (h) { return el("th", { text: h }); }))]),
+      el("thead", {}, [el("tr", {}, ["Bean temp", "Event", "Air", sheetKpa() ? "Heat" : "Heat knob", sheetKpa() ? "Strategy" : "Gas gauge"].map(function (h) { return el("th", { text: h }); }))]),
       el("tbody", {}, rows)
     ])]));
-    box.appendChild(el("div", { class: "hint", text: any
+    if (!sheetKpa()) box.appendChild(el("div", { class: "hint", text: any
       ? "Gas gauge: plain number = your own reading at that knob; ≈ = worked out between two of your readings; — = read the gauge at that knob in My roaster."
       : "Enter your gauge readings in My roaster to see the gas pressure for every knob step." }));
-    box.appendChild(el("div", { class: "hint", text: "Drop at 220 °C = house medium. Starting profile only; the cup decides." }));
+    box.appendChild(el("div", { class: "hint", text: (sheetKpa() ? "Plans for other coffees adjust FROM this sheet (washed or denser = cuts later). " : "Drop at 220 °C = house medium. ") + "Starting profile only; the cup decides." }));
   }
 
   function loadSettings() {
@@ -787,7 +807,7 @@
 
   // Switching roaster: sheet (HSR only), batch default, header, gas units all follow.
   var SUBTITLE = { has_garanti_5kg_gas: "Has Garanti HSR 5 · 14-minute house roast · medium & medium-dark",
-                   bideli_1kg_gas: "Bideli BD-01WTS 1 kg · gas in kPa from your 1.0 start · ~9:36 medium at 0.6 kg" };
+                   bideli_1kg_gas: "Bideli BD-01WTS 1 kg · your kPa sheet · ~9:36 medium at 0.6 kg" };
   function setRoaster(id) {
     var prev = curMachine();
     settings.machine = id; store.set("rq_settings", settings);

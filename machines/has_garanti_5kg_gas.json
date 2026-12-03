@@ -1,174 +1,181 @@
 {
- "name": "Has Garanti HSR 5 (5 kg gas drum) - Jpresso house roaster",
- "uncalibrated": true,
- "fc_c": 202,
- "capacity_kg": 5,
- "nominal_batch_kg": 4.0,
- "house_levels": {
-  "medium": {
-   "drop_c": [
-    220,
-    224
-   ],
-   "dtr": [
-    18,
-    20
-   ],
-   "label": "HOUSE (Jason 11-30, his Has Garanti: drop 220-224 C; DTR 18-20 % from 10-30)"
+  "name": "Has Garanti HSR 5 (5 kg gas drum) - Jpresso house roaster",
+  "uncalibrated": true,
+  "fc_c": 202,
+  "capacity_kg": 5,
+  "nominal_batch_kg": 4.0,
+  "house_levels": {
+    "medium": {
+      "drop_c": [
+        220,
+        224
+      ],
+      "dtr": [
+        18,
+        20
+      ],
+      "label": "HOUSE (Jason 11-30, his Has Garanti: drop 220-224 C; DTR 18-20 % from 10-30)"
+    },
+    "medium_dark": {
+      "drop_c": [
+        231,
+        231
+      ],
+      "dtr": [
+        25,
+        28
+      ],
+      "label": "HOUSE (Jason 11-30, his Has Garanti: drop 231 C, Agtron ~57-58; DTR 25-28 % from 10-30)"
+    }
   },
-  "medium_dark": {
-   "drop_c": [
-    231,
-    231
-   ],
-   "dtr": [
-    25,
-    28
-   ],
-   "label": "HOUSE (Jason 11-30, his Has Garanti: drop 231 C, Agtron ~57-58; DTR 25-28 % from 10-30)"
-  }
- },
- "drop_max_c": 231,
- "_drop_max_note": "Jason 11-30: past 231 C (Agtron ~57-58) the beans turn very oily, which customers don't like. Jpresso pre-blends several origins (mixed density) and roasts them together.",
- "house_total_s": 840,
- "_house_total_note": "Jason 11-30 + 12-03: target total roast time on the Has Garanti HSR 5 is 14 min (current profile).",
- "base_charge_c": null,
- "start_charge_c": 205,
- "_start_charge_note": "HOUSE: Jason's Has Garanti sheet 'Roasting Profile HSR (Washed)' (photo 12-03): charge 205 C (hand-corrected from 198). Preheat 230 C for 30-45 min, drum speed 8, BT and ET close together before charging.",
- "heat": {
-  "type": "gas_pressure",
-  "unit": "kPa",
-  "p_max": null,
-  "p_min_flame": null,
-  "_note": "Atmospheric burner with pilot, 'Burner Adjust' knob (no scale in manual). Burner 11,000-22,000 kcal/h = 12.8-25.6 kW (distributor). A gas gauge is NOT standard - AU dealer: add a low-pressure gauge. Gas trains differ by market: newer units' regulators rated 2.75 kPa LPG / 1.1 kPa NG; older units used high-pressure burners up to 70-75 kPa (some capped 40-50 kPa). Manual: supply <= 50 mbar (5 kPa). p_max/p_min_flame left null because the owner's gas train is unknown - read his gauge at full knob and at the lowest stable flame.",
-  "_owner_panel": "Jason 12-03: heat = control-panel knob 0-10. Gas gauge = DASTERM 0-100 mbar on the SUPPLY pipe: needle stays at 33 mbar at every knob setting (tested 12-03) -> it reads supply pressure, not burner pressure. Knob -> heat cannot be measured with it; Jason's house sheet is the calibration. 33 mbar = normal LPG supply for gas category II2H3B/P."
- },
- "air": {
-  "type": "scale",
-  "min": 0,
-  "max": 10,
-  "step": 1,
-  "_note": "Has Garanti manual (HSR range, install section covers 'hgs - hsr'): speed-controlled panels have an 'Air Flow Adjust' dial, 10 = fully open; manual machines use an exhaust FLAP (CLOSE / 1/2 / OPEN); PLC machines show air in % (20/50/100). Manual routine: preheat at 5, charge at 3 (20 % / flap closed), full open 1 min to clear dust, back to 5, full open at drop. Confirm which panel the owner's HGS 5 has. HGS series = 3 motors + 1 fan, so the cooling tray likely shares the fan (inference - verify)."
- },
- "_source": "Burner kcal, motors, 5 kg / 12-15 min (also '18-22 dk'): https://www.cuppachoice.com/hgs-5kg-coffee-roasting-machine . Manual (HSR 1-20 kg, atmospheric burner, air 0-10 dial, charge at 160 C machine temp, supply <=50 mbar): https://coffeesnobs.com.au/filedata/fetch?id=983380 . Gas pressures, gauge advice: https://coffeesnobs.com.au/forum/equipment/roasters/27296-has-garanti-roaster-discussion-thread/page7 . 1 fan system: https://www.wotol.com/product/has-garanti-roaster/2618562 . Cropster BT+ET over Modbus serial: https://help.cropster.com/en/knowledge/has-garanti-roasting-intelligence-ri-setup . Full notes: ../04_machines_bideli_hasgaranti_dongyi.md",
- "_note": "Manual says charge when machine/bean temp reads 160 C - a factory instruction, not a specialty-profile charge temp, so base_charge_c left null. Users: thin drum gains/loses heat fast, responds faster to gas/air than a Diedrich; airflow fully open by ~165 C BT; one user on an older 70 kPa unit ran 40 kPa preheat / 30 kPa at charge / 20 kPa at early FC. Forum (2006): works best at 4-5 kg, <1 kg 'very difficult'. Displays BT + Air Flow (exhaust) temp. Probe type/depth UNKNOWN. Do not confuse with Garanti (Focha) roasters - different company.",
- "_nominal_note": "nominal_batch_kg = default batch when none is given (2006 forum: works best at 4-5 kg) - Claude's working default, not a spec. Set to your usual batch.",
- "house_profile_washed": {
-  "label": "HOUSE (Jason's printed sheet 'Roasting Profile HSR (Washed)', photo 2026-12-03)",
-  "preheat_c": 230,
-  "preheat_min": [
-   30,
-   45
+  "drop_max_c": 231,
+  "_drop_max_note": "Jason 11-30: past 231 C (Agtron ~57-58) the beans turn very oily, which customers don't like. Jpresso pre-blends several origins (mixed density) and roasts them together.",
+  "house_total_s": 840,
+  "_house_total_note": "Jason 11-30 + 12-03: target total roast time on the Has Garanti HSR 5 is 14 min (current profile).",
+  "base_charge_c": null,
+  "start_charge_c": 205,
+  "_start_charge_note": "HOUSE: Jason's Has Garanti sheet 'Roasting Profile HSR (Washed)' (photo 12-03): charge 205 C (hand-corrected from 198). Preheat 230 C for 30-45 min, drum speed 8, BT and ET close together before charging.",
+  "heat": {
+    "type": "gas_pressure",
+    "unit": "kPa",
+    "p_max": null,
+    "p_min_flame": null,
+    "_note": "Atmospheric burner with pilot, 'Burner Adjust' knob (no scale in manual). Burner 11,000-22,000 kcal/h = 12.8-25.6 kW (distributor). A gas gauge is NOT standard - AU dealer: add a low-pressure gauge. Gas trains differ by market: newer units' regulators rated 2.75 kPa LPG / 1.1 kPa NG; older units used high-pressure burners up to 70-75 kPa (some capped 40-50 kPa). Manual: supply <= 50 mbar (5 kPa). p_max/p_min_flame left null because the owner's gas train is unknown - read his gauge at full knob and at the lowest stable flame.",
+    "_owner_panel": "Jason 12-03: heat = control-panel knob 0-10. Gas gauge = DASTERM 0-100 mbar on the SUPPLY pipe: needle stays at 33 mbar at every knob setting (tested 12-03) -> it reads supply pressure, not burner pressure. Knob -> heat cannot be measured with it; Jason's house sheet is the calibration. 33 mbar = normal LPG supply for gas category II2H3B/P."
+  },
+  "air": {
+    "type": "scale",
+    "min": 0,
+    "max": 10,
+    "step": 1,
+    "_note": "Has Garanti manual (HSR range, install section covers 'hgs - hsr'): speed-controlled panels have an 'Air Flow Adjust' dial, 10 = fully open; manual machines use an exhaust FLAP (CLOSE / 1/2 / OPEN); PLC machines show air in % (20/50/100). Manual routine: preheat at 5, charge at 3 (20 % / flap closed), full open 1 min to clear dust, back to 5, full open at drop. Confirm which panel the owner's HGS 5 has. HGS series = 3 motors + 1 fan, so the cooling tray likely shares the fan (inference - verify)."
+  },
+  "_source": "Burner kcal, motors, 5 kg / 12-15 min (also '18-22 dk'): https://www.cuppachoice.com/hgs-5kg-coffee-roasting-machine . Manual (HSR 1-20 kg, atmospheric burner, air 0-10 dial, charge at 160 C machine temp, supply <=50 mbar): https://coffeesnobs.com.au/filedata/fetch?id=983380 . Gas pressures, gauge advice: https://coffeesnobs.com.au/forum/equipment/roasters/27296-has-garanti-roaster-discussion-thread/page7 . 1 fan system: https://www.wotol.com/product/has-garanti-roaster/2618562 . Cropster BT+ET over Modbus serial: https://help.cropster.com/en/knowledge/has-garanti-roasting-intelligence-ri-setup . Full notes: ../04_machines_bideli_hasgaranti_dongyi.md",
+  "_note": "Manual says charge when machine/bean temp reads 160 C - a factory instruction, not a specialty-profile charge temp, so base_charge_c left null. Users: thin drum gains/loses heat fast, responds faster to gas/air than a Diedrich; airflow fully open by ~165 C BT; one user on an older 70 kPa unit ran 40 kPa preheat / 30 kPa at charge / 20 kPa at early FC. Forum (2006): works best at 4-5 kg, <1 kg 'very difficult'. Displays BT + Air Flow (exhaust) temp. Probe type/depth UNKNOWN. Do not confuse with Garanti (Focha) roasters - different company.",
+  "_nominal_note": "nominal_batch_kg = default batch when none is given (2006 forum: works best at 4-5 kg) - Claude's working default, not a spec. Set to your usual batch.",
+  "house_profile_washed": {
+    "label": "HOUSE (Jason's printed sheet 'Roasting Profile HSR (Washed)', photo 2026-12-03)",
+    "preheat_c": 230,
+    "preheat_min": [
+      30,
+      45
+    ],
+    "drum_speed": 8,
+    "charge_rule": "Make sure BT and ET are close before charge",
+    "heat_unit": "control-panel knob 0-10 (Jason 12-03)",
+    "steps": [
+      {
+        "bt_c": 205,
+        "event": "Charge",
+        "air": 5,
+        "heat": 3.5
+      },
+      {
+        "bt_c": 140,
+        "event": "",
+        "air": 5,
+        "heat": 3.5
+      },
+      {
+        "bt_c": 150,
+        "event": "Yellow",
+        "air": 5,
+        "heat": 3.5
+      },
+      {
+        "bt_c": 160,
+        "event": "",
+        "air": 5.5,
+        "heat": 3.5
+      },
+      {
+        "bt_c": 170,
+        "event": "",
+        "air": 6,
+        "heat": 3.5
+      },
+      {
+        "bt_c": 180,
+        "event": "",
+        "air": 6.5,
+        "heat": 3.5
+      },
+      {
+        "bt_c": 190,
+        "event": "",
+        "air": 7,
+        "heat": 3
+      },
+      {
+        "bt_c": 200,
+        "event": "First crack",
+        "air": 7.5,
+        "heat": 2.5
+      },
+      {
+        "bt_c": 205,
+        "event": "",
+        "air": 7.5,
+        "heat": 2.5
+      },
+      {
+        "bt_c": 210,
+        "event": "",
+        "air": 7.5,
+        "heat": 2
+      },
+      {
+        "bt_c": 215,
+        "event": "",
+        "air": 7.5,
+        "heat": 1
+      },
+      {
+        "bt_c": 220,
+        "event": "",
+        "air": 7.5,
+        "heat": 0.5
+      }
+    ],
+    "_note": "Air after FC stays at 7.5 (Jason 12-03). Ends at 220 C = house medium drop (220-224). No times on the sheet; house total 14 min.",
+    "title": "Has Garanti · Washed · house sheet",
+    "heat_kind": "knob",
+    "heat_step": 0.5,
+    "heat_min": 0.5,
+    "base_process": "washed",
+    "base_band": "average",
+    "charge_is_base": true
+  },
+  "_plate": "Jason's rating plate photo 12-03: HASGARANTI model/type HSR 5, nominal thermal power 30 kW, G20 2.81 m3/h, G30 2 kg/h, gas category II2H3B/P, built 2022, Izmir Turkey.",
+  "supply_mbar": 33,
+  "house_batches": [
+    {
+      "name": "O'Brien Blend (Brazil + Ethiopia + Colombia + Sumatra, roasted together)",
+      "source": "Artisan graph 'OB Blend 120326-2.alog' (screenshot from Jason 12-03; file on the roastery PC, D:/Company/JPresso Roastery/Artisan Roasted Bean Graph/O'Brien Roast/)",
+      "level": "medium_dark",
+      "charge_c": 205,
+      "tp": "1:24",
+      "tp_c": 80,
+      "yellow": "5:27",
+      "yellow_c": 149,
+      "fc": "11:00",
+      "fc_c": 204,
+      "drop": "15:03",
+      "drop_c": 230,
+      "phases": {
+        "drying": "5:27 (36 %)",
+        "maillard": "5:33 (37 %)",
+        "development": "4:03 (27 %)"
+      },
+      "ror_c_per_min": {
+        "drying": 17,
+        "maillard": 10,
+        "development": 6
+      },
+      "et": "about 210 at charge, dips to ~180 after charge, ~215-225 through the roast; MET 226 C"
+    }
   ],
-  "drum_speed": 8,
-  "charge_rule": "Make sure BT and ET are close before charge",
-  "heat_unit": "control-panel knob 0-10 (Jason 12-03)",
-  "steps": [
-   {
-    "bt_c": 205,
-    "event": "Charge",
-    "air": 5,
-    "heat": 3.5
-   },
-   {
-    "bt_c": 140,
-    "event": "",
-    "air": 5,
-    "heat": 3.5
-   },
-   {
-    "bt_c": 150,
-    "event": "Yellow",
-    "air": 5,
-    "heat": 3.5
-   },
-   {
-    "bt_c": 160,
-    "event": "",
-    "air": 5.5,
-    "heat": 3.5
-   },
-   {
-    "bt_c": 170,
-    "event": "",
-    "air": 6,
-    "heat": 3.5
-   },
-   {
-    "bt_c": 180,
-    "event": "",
-    "air": 6.5,
-    "heat": 3.5
-   },
-   {
-    "bt_c": 190,
-    "event": "",
-    "air": 7,
-    "heat": 3
-   },
-   {
-    "bt_c": 200,
-    "event": "First crack",
-    "air": 7.5,
-    "heat": 2.5
-   },
-   {
-    "bt_c": 205,
-    "event": "",
-    "air": 7.5,
-    "heat": 2.5
-   },
-   {
-    "bt_c": 210,
-    "event": "",
-    "air": 7.5,
-    "heat": 2
-   },
-   {
-    "bt_c": 215,
-    "event": "",
-    "air": 7.5,
-    "heat": 1
-   },
-   {
-    "bt_c": 220,
-    "event": "",
-    "air": 7.5,
-    "heat": 0.5
-   }
-  ],
-  "_note": "Air after FC stays at 7.5 (Jason 12-03). Ends at 220 C = house medium drop (220-224). No times on the sheet; house total 14 min."
- },
- "_plate": "Jason's rating plate photo 12-03: HASGARANTI model/type HSR 5, nominal thermal power 30 kW, G20 2.81 m3/h, G30 2 kg/h, gas category II2H3B/P, built 2022, Izmir Turkey.",
- "supply_mbar": 33,
- "house_batches": [
-  {
-   "name": "O'Brien Blend (Brazil + Ethiopia + Colombia + Sumatra, roasted together)",
-   "source": "Artisan graph 'OB Blend 120326-2.alog' (screenshot from Jason 12-03; file on the roastery PC, D:/Company/JPresso Roastery/Artisan Roasted Bean Graph/O'Brien Roast/)",
-   "level": "medium_dark",
-   "charge_c": 205,
-   "tp": "1:24",
-   "tp_c": 80,
-   "yellow": "5:27",
-   "yellow_c": 149,
-   "fc": "11:00",
-   "fc_c": 204,
-   "drop": "15:03",
-   "drop_c": 230,
-   "phases": {
-    "drying": "5:27 (36 %)",
-    "maillard": "5:33 (37 %)",
-    "development": "4:03 (27 %)"
-   },
-   "ror_c_per_min": {
-    "drying": 17,
-    "maillard": 10,
-    "development": 6
-   },
-   "et": "about 210 at charge, dips to ~180 after charge, ~215-225 through the roast; MET 226 C"
-  }
- ],
- "_fc_note": "HOUSE: median first-crack BT 202 C (range 199-204) in 23 HSR 5 batches since 28 Jan 2026 (Artisan logs, Jason's Drive). Was 200.",
- "house_yellow_frac": 0.38,
- "_house_yellow_note": "Median of 23 HSR 5 batches since 28 Jan 2026: drying 38 % / Maillard 37 % / development 25 % (Artisan logs)."
+  "_fc_note": "HOUSE: median first-crack BT 202 C (range 199-204) in 23 HSR 5 batches since 28 Jan 2026 (Artisan logs, Jason's Drive). Was 200.",
+  "house_yellow_frac": 0.38,
+  "_house_yellow_note": "Median of 23 HSR 5 batches since 28 Jan 2026: drying 38 % / Maillard 37 % / development 25 % (Artisan logs)."
 }
