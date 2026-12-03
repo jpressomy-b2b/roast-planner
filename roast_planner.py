@@ -395,6 +395,15 @@ def plan(bean, machine):
         charge_txt = "no charge temperature - this machine type is profiled by air temperature, not a drum charge"
         charge_value = None
 
+    # The roaster's own charge range on this machine (e.g. Bideli: Jason charges 180-200 C only) caps the suggestion.
+    cr = machine.get("charge_range")
+    if cr and charge_value is not None and not (cr[0] <= charge_value <= cr[1]):
+        clamped = max(cr[0], min(cr[1], charge_value))
+        why.append(("CHARGE", "Worked out %d C, kept inside your usual %d-%d C on this roaster. %s"
+                    % (charge_value, cr[0], cr[1], machine.get("_charge_range_note") or ""), "HOUSE"))
+        charge_txt = charge_txt.replace("%d C" % charge_value, "%d C" % clamped, 1) + " (held inside your %d-%d C)" % (cr[0], cr[1])
+        charge_value = clamped
+
     # The roaster's own charge for THIS batch (e.g. Jason picks 180 / 185 / 195 / 200 C per coffee) wins over the
     # suggestion; the suggestion stays visible so the two can be compared.
     fixed = bean.get("charge_c_fixed")

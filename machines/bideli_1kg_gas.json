@@ -158,5 +158,10 @@
     "_heat_cap_note": "Jason 3 Dec 2026: 'seldom goes up to 1.30 kPa' - usual top 1.0 (starts at 1.0 or 0.9). Adjusted rows never go above 1.0 unless his sheet has them there; the planner's own steps top out at 1.0."
   },
   "max_batch_kg": 0.9,
-  "_max_batch_note": "Jason 3 Dec 2026: he roasts 0.9 kg at most on the Bideli."
+  "_max_batch_note": "Jason 3 Dec 2026: he roasts 0.9 kg at most on the Bideli.",
+  "charge_range": [
+    180,
+    200
+  ],
+  "_charge_range_note": "Jason 3 Dec 2026: Bideli charges 180, 185, 195, 190-200 C - never above 200."
 }

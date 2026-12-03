@@ -466,7 +466,7 @@ def public_calibrate():
 def public_machines():
     if request.method == "OPTIONS":
         return "", 204
-    return jsonify([{"id": m["id"], "name": m["name"].replace(" - Jpresso house roaster", ""), "design": m["design"]}
+    return jsonify([{"id": m["id"], "name": m["name"].replace(" - Jpresso house roaster", "").replace(" - Jpresso", ""), "design": m["design"]}
                     for m in machine_library() if m["id"] not in PRIVATE_MACHINES])
 
 
@@ -490,8 +490,12 @@ def public_plan():
             machine = rp.load_machine(FREE_MACHINE)
             machine.pop("_path", None)
         # Jason's own roaster notes never go out as they are: Academy ranges, or the named house-style preset.
-        for k in ("house_levels", "drop_max_c", "_drop_max_note", "house_total_s", "_house_total_note", "house_profile_washed", "house_batches", "house_yellow_frac", "_house_yellow_note", "_fc_note", "house_total_by_level", "_plate", "_start_charge_note"):
+        for k in ("house_levels", "drop_max_c", "_drop_max_note", "house_total_s", "_house_total_note", "house_profile_washed", "house_batches", "house_yellow_frac", "_house_yellow_note", "_fc_note", "house_total_by_level", "_plate", "_start_charge_note",
+                  "charge_range", "_charge_range_note", "max_batch_kg", "_max_batch_note"):
             machine.pop(k, None)
+        if isinstance(machine.get("heat"), dict):          # Jason's panel notes / his usual start pressure
+            for k in ("_owner_panel", "owner_start_kpa"):
+                machine["heat"].pop(k, None)
         machine["house_levels"] = dict(ACADEMY_LEVELS)
         if body.get("house_style"):
             house_style(machine)
